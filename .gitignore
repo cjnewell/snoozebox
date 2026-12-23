@@ -98,6 +98,9 @@ $RECYCLE.BIN/
 .directory
 .Trash-*
 
+# draw.io backup files
+*.drawio.bkp
+
 # Editors
 .idea/
 *.iml
