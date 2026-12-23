@@ -35,7 +35,15 @@ This starts Postgres 18 and waits until it accepts connections. No configuration
 (cd typescript && npm ci && npx playwright install chromium)
 ```
 
-### 4. Run the app
+### 4. Create the database tables
+
+```bash
+(cd python && uv run alembic upgrade head)
+```
+
+Run this again after pulling changes that add a migration.
+
+### 5. Run the app
 
 In one terminal, the API at http://localhost:8000:
 
@@ -49,7 +57,9 @@ In another, the web app at http://localhost:5173:
 cd typescript && npm run dev
 ```
 
-### 5. Run the tests
+### 6. Run the tests
+
+The Python integration tests need the database from step 2.
 
 ```bash
 (cd python && uv run pytest)
@@ -61,7 +71,8 @@ cd typescript && npm run dev
 
 ## Local database
 
-The API does not connect to the database yet.
+The API, the migrations and the integration tests all use this database server.
+The tests keep to their own database, `baby_tracker_test`.
 
 | Setting  | Default        |
 | -------- | -------------- |

@@ -13,7 +13,7 @@ Monday is used because it is private. Don't copy an item's text into the repo, c
 ## Definition of done
 
 - The feature is built in the API, the front end, or both, as the issue describes.
-- Backend changes come with new unit tests **and** integration tests.
+- Backend changes come with new unit tests **and** integration tests. Unit tests go in `python/tests/unit-tests/` and use fakes instead of a database. Integration tests go in `python/tests/integration-tests/` and use the real Postgres from `compose.yaml`, in a separate test database.
 - Frontend changes come with full acceptance tests (Playwright), covering every behaviour the issue describes.
 - All tests pass.
 
@@ -23,4 +23,3 @@ Ask the user when one of these comes up, then record the answer here.
 
 - What each stage looks like: planning, implementation, review.
 - Whether acceptance tests run against the real API and database, or a stand-in.
-- How backend unit and integration tests are organised.
