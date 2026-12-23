@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const port = process.env.PLAYWRIGHT_PORT ?? '5173'
-const baseURL = `http://localhost:${port}`
+const baseURL = 'http://localhost:5173'
 
 export default defineConfig({
   testDir: './tests/acceptance',
@@ -9,7 +8,7 @@ export default defineConfig({
   use: { baseURL },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npm run dev -- --strictPort --port ${port}`,
+    command: 'npm run dev -- --strictPort',
     url: baseURL,
     reuseExistingServer: !process.env.CI,
   },

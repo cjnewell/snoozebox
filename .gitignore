@@ -126,7 +126,3 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
-
-# Software factory runtime state and job worktrees
-/factory/jobs/
-/.worktrees/
