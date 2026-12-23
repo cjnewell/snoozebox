@@ -1,0 +1,28 @@
+# Local development services. See README.md.
+name: baby-tracker
+
+services:
+  db:
+    # Keep the major version in step with what we run on RDS.
+    image: postgres:18
+    environment:
+      # Local development credentials only. Never reuse them anywhere else.
+      POSTGRES_USER: ${POSTGRES_USER:-baby_tracker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-baby_tracker}
+      POSTGRES_DB: ${POSTGRES_DB:-baby_tracker}
+    ports:
+      # Bound to localhost so the database is not reachable from the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18+ images expect the volume here, not at .../data.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h forces TCP, so the temporary server used during first-time setup
+      # does not count as healthy.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  db-data:
