@@ -109,3 +109,20 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 *.sublime-workspace
+
+# Terraform (.terraform.lock.hcl is meant to be committed)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
