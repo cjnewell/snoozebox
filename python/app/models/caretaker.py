@@ -23,7 +23,7 @@ class CaretakerType(StrEnum):
 
 
 class NewCaretaker(BaseModel):
-    """A caretaker profile that has not been saved yet."""
+    """The details of a caretaker, as sent by a client to create or replace one."""
 
     name: Annotated[
         str,

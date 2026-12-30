@@ -1,22 +1,10 @@
 from datetime import date
-from uuid import uuid7
 
-from app.models.caretaker import Caretaker, CaretakerType, Gender, NewCaretaker
+from app.models.caretaker import CaretakerType, Gender, NewCaretaker
 from app.services.caretakers import create_caretaker
 
 
-class FakeCaretakerRepository:
-    def __init__(self) -> None:
-        self.saved: list[Caretaker] = []
-
-    def add(self, new_caretaker: NewCaretaker) -> Caretaker:
-        caretaker = Caretaker(id=uuid7(), **new_caretaker.model_dump())
-        self.saved.append(caretaker)
-        return caretaker
-
-
-def test_saves_the_caretaker_and_returns_it() -> None:
-    repository = FakeCaretakerRepository()
+def test_saves_the_caretaker_and_returns_it(repository) -> None:
     new_caretaker = NewCaretaker(
         name="Sam Example",
         date_of_birth=date(1992, 4, 17),

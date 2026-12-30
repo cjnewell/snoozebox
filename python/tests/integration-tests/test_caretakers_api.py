@@ -1,5 +1,5 @@
 from datetime import date, timedelta
-from uuid import UUID
+from uuid import UUID, uuid7
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +14,19 @@ VALID = {
     "gender": "female",
     "caretaker_type": "mother",
 }
+CHANGED = {
+    "name": "Alex Example",
+    "date_of_birth": "1960-01-02",
+    "gender": "other",
+    "caretaker_type": "grandparent",
+}
+INVALID_VALUES = [
+    ("name", "   "),
+    ("name", "a" * 101),
+    ("date_of_birth", str(date.today() + timedelta(days=1))),
+    ("gender", "unknown"),
+    ("caretaker_type", "neighbour"),
+]
 
 
 def saved_rows(engine: Engine) -> list[CaretakerRow]:
@@ -45,16 +58,7 @@ def test_each_caretaker_gets_its_own_id(client: TestClient, engine: Engine) -> N
     assert len(saved_rows(engine)) == 2
 
 
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [
-        ("name", "   "),
-        ("name", "a" * 101),
-        ("date_of_birth", str(date.today() + timedelta(days=1))),
-        ("gender", "unknown"),
-        ("caretaker_type", "neighbour"),
-    ],
-)
+@pytest.mark.parametrize(("field", "value"), INVALID_VALUES)
 def test_rejects_an_invalid_value(
     client: TestClient, engine: Engine, field: str, value: str
 ) -> None:
@@ -76,3 +80,118 @@ def test_rejects_a_missing_field(
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", field]
     assert saved_rows(engine) == []
+
+
+def create(client: TestClient, body: dict[str, str] = VALID) -> dict[str, str]:
+    response = client.post("/caretakers", json=body)
+    assert response.status_code == 201
+    return response.json()
+
+
+def saved_caretakers(engine: Engine) -> dict[str, dict[str, str]]:
+    """Every saved caretaker's details, keyed by ID, as the API would show them."""
+    return {
+        str(row.id): {
+            "name": row.name,
+            "date_of_birth": row.date_of_birth.isoformat(),
+            "gender": row.gender.value,
+            "caretaker_type": row.caretaker_type.value,
+        }
+        for row in saved_rows(engine)
+    }
+
+
+def test_updates_a_caretaker(client: TestClient, engine: Engine) -> None:
+    caretaker_id = create(client)["id"]
+
+    response = client.put(f"/caretakers/{caretaker_id}", json=CHANGED)
+
+    assert response.status_code == 200
+    assert response.json() == {"id": caretaker_id} | CHANGED
+    assert saved_caretakers(engine) == {caretaker_id: CHANGED}
+
+
+def test_update_leaves_other_caretakers_alone(
+    client: TestClient, engine: Engine
+) -> None:
+    other_id = create(client)["id"]
+    caretaker_id = create(client)["id"]
+
+    client.put(f"/caretakers/{caretaker_id}", json=CHANGED)
+
+    assert saved_caretakers(engine) == {other_id: VALID, caretaker_id: CHANGED}
+
+
+def test_update_trims_spaces_around_the_name(
+    client: TestClient, engine: Engine
+) -> None:
+    caretaker_id = create(client)["id"]
+
+    response = client.put(
+        f"/caretakers/{caretaker_id}", json=CHANGED | {"name": "  Alex  "}
+    )
+
+    assert response.json()["name"] == "Alex"
+    assert saved_caretakers(engine)[caretaker_id]["name"] == "Alex"
+
+
+def test_update_ignores_an_id_in_the_body(client: TestClient, engine: Engine) -> None:
+    caretaker_id = create(client)["id"]
+
+    response = client.put(
+        f"/caretakers/{caretaker_id}", json=CHANGED | {"id": str(uuid7())}
+    )
+
+    assert response.json()["id"] == caretaker_id
+    assert saved_caretakers(engine) == {caretaker_id: CHANGED}
+
+
+def test_update_of_an_unknown_id_is_not_found(
+    client: TestClient, engine: Engine
+) -> None:
+    caretaker_id = create(client)["id"]
+
+    response = client.put(f"/caretakers/{uuid7()}", json=CHANGED)
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Caretaker not found"}
+    assert saved_caretakers(engine) == {caretaker_id: VALID}
+
+
+def test_update_rejects_a_malformed_id(client: TestClient, engine: Engine) -> None:
+    caretaker_id = create(client)["id"]
+
+    response = client.put("/caretakers/not-a-uuid", json=CHANGED)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["path", "caretaker_id"]
+    assert saved_caretakers(engine) == {caretaker_id: VALID}
+
+
+@pytest.mark.parametrize(("field", "value"), INVALID_VALUES)
+def test_update_rejects_an_invalid_value(
+    client: TestClient, engine: Engine, field: str, value: str
+) -> None:
+    caretaker_id = create(client)["id"]
+
+    response = client.put(
+        f"/caretakers/{caretaker_id}", json=CHANGED | {field: value}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", field]
+    assert saved_caretakers(engine) == {caretaker_id: VALID}
+
+
+@pytest.mark.parametrize("field", CHANGED)
+def test_update_rejects_a_missing_field(
+    client: TestClient, engine: Engine, field: str
+) -> None:
+    caretaker_id = create(client)["id"]
+    body = {key: value for key, value in CHANGED.items() if key != field}
+
+    response = client.put(f"/caretakers/{caretaker_id}", json=body)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", field]
+    assert saved_caretakers(engine) == {caretaker_id: VALID}
