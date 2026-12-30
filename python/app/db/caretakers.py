@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.tables import CaretakerRow
@@ -15,6 +16,11 @@ class PostgresCaretakerRepository:
         self._session.add(row)
         self._session.commit()
         return Caretaker.model_validate(row, from_attributes=True)
+
+    def get_all(self) -> list[Caretaker]:
+        # IDs are UUIDv7, so ordering by ID is ordering by creation time.
+        rows = self._session.scalars(select(CaretakerRow).order_by(CaretakerRow.id))
+        return [Caretaker.model_validate(row, from_attributes=True) for row in rows]
 
     def update(
         self, caretaker_id: UUID, details: NewCaretaker

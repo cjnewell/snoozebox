@@ -10,11 +10,21 @@ A first draft, meant to be iterated on. Change it when the process changes.
 
 Monday is used because it is private. Don't copy an item's text into the repo, commit messages or pull requests. Describe the change in your own words.
 
+## Front-end design rules
+
+These apply to every front-end feature.
+
+- **Light and dark mode:** every screen is designed, built and tested in both. Users can choose light, dark or system.
+- **Phone first:** design for a phone, then make sure it also works in a desktop window.
+- **One design guide:** `typescript/src/theme.ts` holds every font, text size, color, space and corner. Components refer to those values by role and never contain their own, so a change in that file applies everywhere.
+- **Components and icons:** use MUI and its Material icons.
+- **Home screen:** each part of the app is an item on the home screen, with its own address.
+
 ## Definition of done
 
 - The feature is built in the API, the front end, or both, as the issue describes.
 - Backend changes come with new unit tests **and** integration tests. Unit tests go in `python/tests/unit-tests/` and use fakes instead of a database. Integration tests go in `python/tests/integration-tests/` and use the real Postgres from `compose.yaml`, in a separate test database.
-- Frontend changes come with full acceptance tests (Playwright), covering every behaviour the issue describes.
+- Frontend changes come with full acceptance tests (Playwright), covering every behaviour the issue describes. They run against the real API and Postgres, in a separate acceptance database, and check readability in light and dark mode.
 - All tests pass.
 
 ## Not yet decided
@@ -22,4 +32,3 @@ Monday is used because it is private. Don't copy an item's text into the repo, c
 Ask the user when one of these comes up, then record the answer here.
 
 - What each stage looks like: planning, implementation, review.
-- Whether acceptance tests run against the real API and database, or a stand-in.

@@ -195,3 +195,31 @@ def test_update_rejects_a_missing_field(
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", field]
     assert saved_caretakers(engine) == {caretaker_id: VALID}
+
+
+def test_lists_caretakers_oldest_first(client: TestClient) -> None:
+    first = client.post("/caretakers", json=VALID).json()
+    second = client.post("/caretakers", json=CHANGED).json()
+
+    response = client.get("/caretakers")
+
+    assert response.status_code == 200
+    assert response.json() == [first, second]
+
+
+def test_updating_a_caretaker_changes_its_details_but_not_its_place_in_the_list(
+    client: TestClient,
+) -> None:
+    first = client.post("/caretakers", json=VALID).json()
+    second = client.post("/caretakers", json=VALID).json()
+
+    client.put(f"/caretakers/{first['id']}", json=CHANGED)
+
+    assert client.get("/caretakers").json() == [CHANGED | {"id": first["id"]}, second]
+
+
+def test_lists_nothing_when_there_are_no_caretakers(client: TestClient) -> None:
+    response = client.get("/caretakers")
+
+    assert response.status_code == 200
+    assert response.json() == []

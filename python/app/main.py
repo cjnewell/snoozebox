@@ -8,7 +8,7 @@ from app.db.caretakers import PostgresCaretakerRepository
 from app.db.session import get_session
 from app.models.caretaker import Caretaker, NewCaretaker
 from app.repositories.caretakers import CaretakerRepository
-from app.services.caretakers import create_caretaker, update_caretaker
+from app.services.caretakers import create_caretaker, list_caretakers, update_caretaker
 
 app = FastAPI(title="Baby Tracker API")
 
@@ -22,6 +22,13 @@ def get_caretaker_repository(
 @app.get("/")
 def read_root() -> dict[str, str]:
     return {"message": "Hello World"}
+
+
+@app.get("/caretakers")
+def get_caretakers(
+    repository: Annotated[CaretakerRepository, Depends(get_caretaker_repository)],
+) -> list[Caretaker]:
+    return list_caretakers(repository)
 
 
 @app.post("/caretakers", status_code=status.HTTP_201_CREATED)

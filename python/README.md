@@ -57,6 +57,8 @@ Tests run with pytest.
 - `tests/unit-tests/`: no database needed
 - `tests/integration-tests/`: real Postgres, in a `_test` database that is
   rebuilt from the migrations on every run
+- `tests/acceptance_api.py`: not a test, but the API as the web app's acceptance
+  tests run it, on its own `_acceptance` database
 
 ```bash
 uv run pytest

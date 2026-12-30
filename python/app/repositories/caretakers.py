@@ -9,6 +9,10 @@ class CaretakerRepository(Protocol):
         """Save a new caretaker and return it with its ID."""
         ...
 
+    def get_all(self) -> list[Caretaker]:
+        """Return every caretaker, oldest first."""
+        ...
+
     def update(
         self, caretaker_id: UUID, details: NewCaretaker
     ) -> Caretaker | None:

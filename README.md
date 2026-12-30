@@ -13,7 +13,7 @@
 - [Git](https://git-scm.com/)
 - [Docker Desktop](https://docs.docker.com/get-started/get-docker/), or another Docker engine with Compose v2
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which also installs the right Python version
-- [Node.js](https://nodejs.org/) 22.12 or later 22.x, 24.x, or 26 and later
+- [Node.js](https://nodejs.org/) 22.22 or later 22.x, 24.x, or 26 and later
 
 ### 2. Start the database
 
@@ -59,7 +59,7 @@ cd typescript && npm run dev
 
 ### 6. Run the tests
 
-The Python integration tests need the database from step 2.
+The Python integration tests and the web acceptance tests need the database from step 2.
 
 ```bash
 (cd python && uv run pytest)
@@ -71,8 +71,9 @@ The Python integration tests need the database from step 2.
 
 ## Local database
 
-The API, the migrations and the integration tests all use this database server.
-The tests keep to their own database, `baby_tracker_test`.
+The API, the migrations and the tests all use this database server.
+The tests keep to their own databases: `baby_tracker_test` for the Python
+integration tests and `baby_tracker_acceptance` for the web acceptance tests.
 
 | Setting  | Default        |
 | -------- | -------------- |
