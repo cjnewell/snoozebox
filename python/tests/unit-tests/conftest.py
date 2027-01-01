@@ -14,6 +14,9 @@ class FakeCaretakerRepository:
         self.saved.append(caretaker)
         return caretaker
 
+    def get_all(self) -> list[Caretaker]:
+        return list(self.saved)
+
     def update(
         self, caretaker_id: UUID, details: NewCaretaker
     ) -> Caretaker | None:

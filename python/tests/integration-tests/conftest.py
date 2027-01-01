@@ -5,7 +5,6 @@ on the end. It is dropped and rebuilt from the migrations on every run.
 """
 
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from alembic import command
@@ -14,27 +13,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
 from app.db.session import get_session
 from app.main import app
-
-PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
+from tests.fresh_database import create_fresh_database
 
 
 @pytest.fixture(scope="session")
 def alembic_config() -> Config:
-    settings = get_settings()
-    name = f"{settings.postgres_db}_test"
-
-    admin = create_engine(settings.database_url, isolation_level="AUTOCOMMIT")
-    with admin.connect() as connection:
-        connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
-        connection.execute(text(f'CREATE DATABASE "{name}"'))
-    admin.dispose()
-
-    config = Config(toml_file=PYPROJECT)
-    config.attributes["database_url"] = settings.database_url.set(database=name)
-    return config
+    return create_fresh_database("test")
 
 
 @pytest.fixture(scope="session")
