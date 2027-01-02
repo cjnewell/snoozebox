@@ -131,6 +131,11 @@ export const theme = createTheme({
       defaultProps: { variant: 'outlined' },
       styleOverrides: { root: { borderRadius: corners.card } },
     },
+    MuiCardContent: {
+      styleOverrides: {
+        root: { '&:last-child': { paddingBottom: 2 * spacing } },
+      },
+    },
     MuiDialog: {
       styleOverrides: {
         paper: { borderRadius: corners.dialog },
