@@ -110,48 +110,54 @@ export async function breakDatabase(page: Page, operation: 'query' | 'executeSet
     }, operation)
 }
 
-/**
- * Check that text is readable against what is behind it (WCAG AA, 4.5:1), and
- * that the background suits the mode. Reads what the browser actually drew, so
- * it holds for any colors in the design guide.
- */
+const WCAG_AA_CONTRAST = 4.5
+
 export async function expectReadable(text: Locator, mode: 'light' | 'dark') {
   await expect
     .poll(async () => {
-      const { color, background } = await text.evaluate((element) => {
-        let behind: Element | null = element
-        const transparent = 'rgba(0, 0, 0, 0)'
-        while (
-          behind &&
-          getComputedStyle(behind).backgroundColor === transparent
-        ) {
-          behind = behind.parentElement
-        }
-        return {
-          color: getComputedStyle(element).color,
-          background: getComputedStyle(behind ?? document.body).backgroundColor,
-        }
-      })
+      const { color, layersBehind } = await readDrawnColors(text)
       const removedFromPage = color === ''
       if (removedFromPage) return 'removed from the page while being checked'
-      const [front, back] = [luminance(color), luminance(background)]
+      const background = flatten(layersBehind)
+      const front = luminance(flatten([color, ...layersBehind]))
+      const back = luminance(background)
       const contrast =
         (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05)
       return {
-        readable: contrast >= 4.5,
+        readable: contrast >= WCAG_AA_CONTRAST,
         background: back > 0.5 ? 'light' : 'dark',
       }
     })
     .toEqual({ readable: true, background: mode })
 }
 
-function luminance(rgb: string): number {
-  const [r, g, b] = rgb
-    .match(/[\d.]+/g)!
-    .slice(0, 3)
-    .map((channel) => {
-      const value = Number(channel) / 255
-      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-    })
+function readDrawnColors(text: Locator) {
+  return text.evaluate((element) => {
+    const layersBehind: string[] = []
+    for (let at: Element | null = element; at; at = at.parentElement) {
+      layersBehind.push(getComputedStyle(at).backgroundColor)
+    }
+    return { color: getComputedStyle(element).color, layersBehind }
+  })
+}
+
+type Rgb = [number, number, number]
+
+const WHITE_PAGE: Rgb = [255, 255, 255]
+
+function flatten(layersFromTheTop: string[]): Rgb {
+  return layersFromTheTop.reduceRight<Rgb>((below, layer) => {
+    const [r, g, b, opacity = 1] = layer.match(/[\d.]+/g)!.map(Number)
+    const blend = (above: number, under: number) =>
+      above * opacity + under * (1 - opacity)
+    return [blend(r, below[0]), blend(g, below[1]), blend(b, below[2])]
+  }, WHITE_PAGE)
+}
+
+function luminance(color: Rgb): number {
+  const [r, g, b] = color.map((channel) => {
+    const value = channel / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
