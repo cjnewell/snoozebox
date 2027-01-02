@@ -1,20 +1,29 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectReadable, heading, HOUSEHOLD, startHousehold } from './helpers.ts'
+import {
+  expectReadable,
+  heading,
+  HOUSEHOLD,
+  openListFromHome,
+  openThemeMenuFromHome,
+  startHousehold,
+  type List,
+} from './helpers.ts'
+
+const LISTS: List[] = ['Babies', 'Caretakers']
 
 test.beforeEach(({ page }) => startHousehold(page))
 
 async function chooseTheme(page: Page, name: string) {
-  await page.getByRole('button', { name: 'Theme' }).click()
+  await openThemeMenuFromHome(page)
   await page.getByRole('menuitemradio', { name }).click()
   await expect(page.getByRole('menu')).toBeHidden()
 }
 
-for (const list of ['Babies', 'Caretakers']) {
+for (const list of LISTS) {
   test(`opens ${list} from home, and goes back`, async ({ page }) => {
     const home = page.url()
-    await page.getByRole('link', { name: list }).click()
+    await openListFromHome(page, list)
     await expect(page).toHaveURL(`${home}/${list.toLowerCase()}`)
-    await expect(heading(page)).toHaveText(list)
 
     await page.getByRole('link', { name: 'Back to home' }).click()
     await expect(page).toHaveURL(home)
@@ -24,17 +33,15 @@ for (const list of ['Babies', 'Caretakers']) {
 
 test('every screen shows which household it is (H2)', async ({ page }) => {
   await expect(page.getByText(HOUSEHOLD)).toBeVisible()
-  for (const list of ['Babies', 'Caretakers']) {
-    await page.getByRole('link', { name: list }).click()
-    await expect(heading(page)).toHaveText(list)
+  for (const list of LISTS) {
+    await openListFromHome(page, list)
     await expect(page.getByText(HOUSEHOLD)).toBeVisible()
     await page.getByRole('link', { name: 'Back to home' }).click()
   }
 })
 
 test('the browser back button and refresh work', async ({ page }) => {
-  await page.getByRole('link', { name: 'Caretakers' }).click()
-  await expect(heading(page)).toHaveText('Caretakers')
+  await openListFromHome(page, 'Caretakers')
   await page.reload()
   await expect(heading(page)).toHaveText('Caretakers')
 
@@ -62,7 +69,7 @@ test('starts on System and follows the device as it changes', async ({ page }) =
   await page.emulateMedia({ colorScheme: 'dark' })
   await expectReadable(heading(page), 'dark')
 
-  await page.getByRole('button', { name: 'Theme' }).click()
+  await openThemeMenuFromHome(page)
   await expect(page.getByRole('menuitemradio')).toHaveText([
     'Light',
     'Dark',
@@ -86,8 +93,7 @@ for (const [device, choice] of [
     await chooseTheme(page, choice)
     await expectReadable(heading(page), chosen)
 
-    await page.getByRole('link', { name: 'Caretakers' }).click()
-    await expect(heading(page)).toHaveText('Caretakers')
+    await openListFromHome(page, 'Caretakers')
     await expectReadable(heading(page), chosen)
 
     await page.reload()

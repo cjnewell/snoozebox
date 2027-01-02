@@ -6,21 +6,22 @@ import {
   goBack,
   heading,
   MILO,
-  openList,
+  openThemeMenuFromHome,
   startHousehold,
+  startHouseholdAndOpenList,
 } from './helpers.ts'
 
 // Android's back gesture. The app is told of it by a plugin, which these tests
 // stand in for. Leaving the app can only be seen on a phone.
 
 test('goes back a screen', async ({ page }) => {
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await goBack(page)
   await expect(heading(page)).toHaveText('Baby Tracker')
 })
 
 test('closes a dialog, and only then goes back a screen', async ({ page }) => {
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await add(page, MILO)
   await page.getByRole('button', { name: MILO.Name }).click()
   await dialog(page).getByRole('button', { name: 'Edit' }).click()
@@ -37,7 +38,7 @@ test('closes a dialog, and only then goes back a screen', async ({ page }) => {
 })
 
 test('closes an open list of options, and keeps the form', async ({ page }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await page.getByRole('button', { name: 'Add caretaker' }).click()
   await dialog(page).getByLabel('Name').fill('Sam Example')
   await dialog(page).getByRole('combobox', { name: 'Type' }).click()
@@ -51,8 +52,7 @@ test('closes an open list of options, and keeps the form', async ({ page }) => {
 
 test('closes the theme menu on the home screen', async ({ page }) => {
   await startHousehold(page)
-  await page.getByRole('button', { name: 'Theme' }).click()
-  await expect(page.getByRole('menu')).toBeVisible()
+  await openThemeMenuFromHome(page)
   await goBack(page)
   await expect(page.getByRole('menu')).toBeHidden()
 })

@@ -34,11 +34,21 @@ export async function startHousehold(page: Page) {
   await expect(heading(page)).toHaveText('Baby Tracker')
 }
 
-/** Start a household and open one of the lists from its home screen. */
-export async function openList(page: Page, list: 'Babies' | 'Caretakers') {
-  await startHousehold(page)
+export type List = 'Babies' | 'Caretakers'
+
+export async function openListFromHome(page: Page, list: List) {
   await page.getByRole('link', { name: list }).click()
   await expect(heading(page)).toHaveText(list)
+}
+
+export async function startHouseholdAndOpenList(page: Page, list: List) {
+  await startHousehold(page)
+  await openListFromHome(page, list)
+}
+
+export async function openThemeMenuFromHome(page: Page) {
+  await page.getByRole('button', { name: 'Theme' }).click()
+  await expect(page.getByRole('menu')).toBeVisible()
 }
 
 /** Fill in the open form. Fields with options are chosen, others typed. */
