@@ -7,15 +7,16 @@ import {
   expectReadable,
   HOUSEHOLD,
   names,
-  openList,
+  openListFromHome,
   ROBIN,
   SAM,
+  startHouseholdAndOpenList,
 } from './helpers.ts'
 
 // Robin started the household, so is always in the list.
 
 async function openSam(page: Page) {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await add(page, SAM)
   await page.getByRole('button', { name: SAM.Name }).click()
 }
@@ -23,7 +24,7 @@ async function openSam(page: Page) {
 test('adds a caretaker, which is still there after a refresh', async ({
   page,
 }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await expect(page.getByText(HOUSEHOLD)).toBeVisible()
 
   await page.getByRole('button', { name: 'Add caretaker' }).click()
@@ -42,7 +43,7 @@ test('adds a caretaker, which is still there after a refresh', async ({
 })
 
 test('shows every detail of a caretaker, then closes', async ({ page }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await add(page, SAM)
 
   // Anywhere on the row works, not only the name.
@@ -65,7 +66,7 @@ test('shows every detail of a caretaker, then closes', async ({ page }) => {
 })
 
 test('can be opened and closed with only a keyboard', async ({ page }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await add(page, SAM)
   const sam = page.getByRole('button', { name: SAM.Name })
 
@@ -120,7 +121,7 @@ test('cancelling an edit changes nothing', async ({ page }) => {
 })
 
 test('cancelling an add changes nothing', async ({ page }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await page.getByRole('button', { name: 'Add caretaker' }).click()
   await dialog(page).getByLabel('Name').fill('Someone Else')
 
@@ -134,7 +135,7 @@ test('cancelling an add changes nothing', async ({ page }) => {
 })
 
 test('explains what is wrong before saving', async ({ page }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await page.getByRole('button', { name: 'Add caretaker' }).click()
   await dialog(page).getByRole('button', { name: 'Save' }).click()
 
@@ -158,7 +159,7 @@ test('explains what is wrong before saving', async ({ page }) => {
 })
 
 test('sorts by clicking a column, and reverses on a second click', async ({ page }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   const others = { 'Date of birth': '1990-01-01', Gender: 'Other' }
   await add(page, { ...others, Name: 'Casey', Type: 'Father' })
   await add(page, { ...others, Name: 'Alex', Type: 'Other' })
@@ -181,11 +182,11 @@ test('sorts by clicking a column, and reverses on a second click', async ({ page
 })
 
 test('offers a retry when the list cannot be loaded', async ({ page }) => {
-  await openList(page, 'Caretakers')
+  await startHouseholdAndOpenList(page, 'Caretakers')
   await page.getByRole('link', { name: 'Back to home' }).click()
 
   const mend = await breakDatabase(page, 'query')
-  await page.getByRole('link', { name: 'Caretakers' }).click()
+  await openListFromHome(page, 'Caretakers')
   await expect(page.getByRole('alert')).toContainText('load caretakers')
 
   await mend()
@@ -213,7 +214,7 @@ for (const mode of ['light', 'dark'] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: mode })
-    await openList(page, 'Caretakers')
+    await startHouseholdAndOpenList(page, 'Caretakers')
     await add(page, SAM)
     await expectReadable(page.getByRole('heading', { level: 1 }), mode)
     await expectReadable(page.getByText('Type', { exact: true }), mode)

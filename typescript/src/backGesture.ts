@@ -17,7 +17,7 @@ function goBack() {
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
     )
   } else if (FIRST_SCREENS.test(window.location.pathname)) {
-    App.minimizeApp()
+    void App.minimizeApp()
   } else {
     window.history.back()
   }
@@ -25,5 +25,5 @@ function goBack() {
 
 /** Call this once, when the app starts. */
 export function listenForBackGesture() {
-  App.addListener('backButton', goBack)
+  void App.addListener('backButton', goBack)
 }

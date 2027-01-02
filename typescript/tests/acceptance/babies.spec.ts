@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
+  ADA,
   add,
   breakDatabase,
   dialog,
@@ -8,16 +9,17 @@ import {
   HOUSEHOLD,
   MILO,
   names,
-  openList,
+  openListFromHome,
+  startHouseholdAndOpenList,
 } from './helpers.ts'
 
 test('adds, views and edits several babies (H3)', async ({ page }) => {
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await expect(page.getByText('No babies yet')).toBeVisible()
   await expect(page.getByText(HOUSEHOLD)).toBeVisible()
 
   await add(page, MILO)
-  await add(page, { Name: 'Ada Example', 'Date of birth': '2024-11-02' })
+  await add(page, ADA)
   await expect(names(page)).toHaveText(['Ada Example', 'Milo Example'])
 
   await page.getByRole('button', { name: MILO.Name }).click()
@@ -40,7 +42,7 @@ test('adds, views and edits several babies (H3)', async ({ page }) => {
 })
 
 test('sorts babies by date of birth', async ({ page }) => {
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await add(page, MILO)
   await add(page, { Name: 'Zoe Example', 'Date of birth': '2024-11-02' })
   const header = page.getByRole('columnheader', { name: 'Date of birth' })
@@ -52,7 +54,7 @@ test('sorts babies by date of birth', async ({ page }) => {
 })
 
 test('explains a missing name and a future birth date', async ({ page }) => {
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await page.getByRole('button', { name: 'Add baby' }).click()
   await dialog(page).getByRole('button', { name: 'Save' }).click()
   await expect(dialog(page).getByText('Enter a name')).toBeVisible()
@@ -66,12 +68,12 @@ test('explains a missing name and a future birth date', async ({ page }) => {
 })
 
 test('works with the network off (S1)', async ({ page, context }) => {
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await context.setOffline(true)
 
   await add(page, MILO)
   await page.getByRole('link', { name: 'Back to home' }).click()
-  await page.getByRole('link', { name: 'Caretakers' }).click()
+  await openListFromHome(page, 'Caretakers')
   await add(page, {
     Name: 'Sam Example',
     Type: 'Grandparent',
@@ -83,7 +85,7 @@ test('works with the network off (S1)', async ({ page, context }) => {
   await page.reload()
   await expect(names(page)).toHaveText(['Robin Example', 'Sam Example'])
   await page.getByRole('link', { name: 'Back to home' }).click()
-  await page.getByRole('link', { name: 'Babies' }).click()
+  await openListFromHome(page, 'Babies')
   await expect(names(page)).toHaveText(['Milo Example'])
 })
 
@@ -94,13 +96,13 @@ test('asks no server for anything', async ({ page, baseURL }) => {
     const local = url.origin === baseURL && !url.pathname.startsWith('/api')
     if (!local && url.protocol.startsWith('http')) elsewhere.push(url.href)
   })
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await add(page, MILO)
   expect(elsewhere).toEqual([])
 })
 
 test('a failed save adds nothing, and can be tried again', async ({ page }) => {
-  await openList(page, 'Babies')
+  await startHouseholdAndOpenList(page, 'Babies')
   await page.getByRole('button', { name: 'Add baby' }).click()
   await fillIn(page, MILO)
 
@@ -120,7 +122,7 @@ for (const timezoneId of ['Pacific/Auckland', 'America/Los_Angeles']) {
     test.use({ timezoneId })
 
     test('a birth date is the day that was entered (S9)', async ({ page }) => {
-      await openList(page, 'Babies')
+      await startHouseholdAndOpenList(page, 'Babies')
       await add(page, MILO)
       await expect(page.getByRole('cell', { name: '14 March 2026' })).toBeVisible()
 
@@ -140,7 +142,7 @@ for (const timezoneId of ['Pacific/Auckland', 'America/Los_Angeles']) {
 for (const mode of ['light', 'dark'] as const) {
   test(`babies are readable in ${mode} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: mode })
-    await openList(page, 'Babies')
+    await startHouseholdAndOpenList(page, 'Babies')
     await expectReadable(page.getByText('No babies yet'), mode)
     await expectReadable(page.getByText(HOUSEHOLD), mode)
 

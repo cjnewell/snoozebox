@@ -30,8 +30,8 @@ no features of its own until accounts are added.
 
 ## First tracker: sleep
 
-Agreed on 2027-01-01, and not built yet. It's for testing only until there's sync, because a
-lost phone loses its records. It also changes the home screen to a card for each baby.
+Agreed on 2027-01-01. Home has a card for each baby, and the timer isn't built yet. It's for
+testing only until there's sync, because a lost phone loses its records.
 
 - [Requirements](sleep-tracker/README.md)
 - [Design](sleep-tracker/design.md)

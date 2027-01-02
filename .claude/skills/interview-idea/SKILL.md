@@ -168,4 +168,13 @@ Update existing docs that the spec now contradicts.
 
 Say where the spec is. Then list anything that **changed while writing it**, since the user
 agreed to the version in the conversation, and what is still unproven. Mention parked ideas.
-Don't start building or commit until asked.
+Don't commit until asked.
+
+**Never build it in this session, and don't offer to.** Implementation always starts in a new
+session, one for each piece. The spec is written so that any session can pick it up, and a
+fresh one proves that it can: if the builder has to ask what was meant, the spec has a gap. It
+also keeps the builder from relying on things that were said here but never written down.
+
+End by naming the first piece and giving a short prompt that starts it, which points to the
+spec and adds nothing that isn't in it. If something has to be added, put it in the spec instead.
+The new session can only see what it can read, so say if the spec isn't committed yet.

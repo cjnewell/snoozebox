@@ -16,6 +16,7 @@ describe('findErrors', () => {
       valid,
       { ...valid, date_of_birth: today },
       { ...valid, name: 'a'.repeat(100) },
+      { ...valid, name: '🐣'.repeat(100) },
     ]) {
       expect(findErrors(CARETAKERS.fields, draft, today)).toEqual({})
       expect(findErrors(BABIES.fields, draft, today)).toEqual({})
@@ -25,6 +26,7 @@ describe('findErrors', () => {
   test.each([
     ['name', '   '],
     ['name', 'a'.repeat(101)],
+    ['name', '🐣'.repeat(101)],
     ['date_of_birth', ''],
     ['date_of_birth', '2026-06-16'],
     ['gender', ''],

@@ -6,7 +6,7 @@ What this feature must do, and why. Read this first.
 - [screens.md](screens.md): the workflows and screens, with a [drawing](screens.html) to open in a browser
 - [pieces.md](pieces.md): the work, in three pieces to build one at a time
 
-Status: agreed on 2027-01-01. Nothing is built yet. If a piece seems to need something that
+Status: agreed on 2027-01-01. Piece 1 is built, and its **By hand** steps are still to do. If a piece seems to need something that
 contradicts this page, stop and ask. Don't change the requirement to fit the code.
 
 ## Goal

@@ -141,7 +141,8 @@ Under the field they're about, unless it says otherwise:
 | Where | What happens |
 | --- | --- |
 | Loading home or the sleep screen | The existing `Loading.tsx`, which shows a spinner |
-| Loading fails | The same component: "Couldn’t load sleeps." with **Retry** |
+| Loading the babies on home fails | The same component: "Couldn’t load babies." with **Retry** |
+| Loading the sleeps fails, on either screen | The same component: "Couldn’t load sleeps." with **Retry** |
 | A timer button fails to save | "Couldn’t save. Try again." above the button. The timer stays as it was |
 | The form fails to save | The message `FieldsForm.tsx` uses now. What was entered stays |
 | Deleting fails | "Couldn’t delete. Try again." in the dialog, which stays open |

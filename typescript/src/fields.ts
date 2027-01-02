@@ -36,7 +36,7 @@ function findError(field: Field, value: string, today: string) {
   switch (field.kind) {
     case 'name':
       if (!value.trim()) return 'Enter a name'
-      if ([...value.trim()].length > NAME_MAX_LENGTH) {
+      if (countCodePoints(value.trim()) > NAME_MAX_LENGTH) {
         return `Use ${NAME_MAX_LENGTH} characters or fewer`
       }
       return
@@ -47,6 +47,10 @@ function findError(field: Field, value: string, today: string) {
     case 'choice':
       if (!value) return `Choose a ${label}`
   }
+}
+
+function countCodePoints(text: string): number {
+  return Array.from(text).length
 }
 
 /** What is in a field, as it should be read. */

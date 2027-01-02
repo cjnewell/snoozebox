@@ -8,6 +8,8 @@ A first draft, meant to be iterated on. Change it when the process changes.
 2. A new session picks up that item, using the monday.com connector. One feature at a time.
 3. Build it together, with the user in the loop. Agree the approach before writing code.
 
+When an idea is planned with `/interview-idea`, that session ends with the spec. Each piece is then built in a new session, which works from the spec alone.
+
 Monday is used because it is private. Don't copy an item's text into the repo, commit messages or pull requests. Describe the change in your own words.
 
 ## Front-end design rules

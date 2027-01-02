@@ -21,7 +21,7 @@ function AboutYouPage() {
         onSaving={setSaving}
         onSave={async (answers) => {
           const id = await startHousehold(answers)
-          navigate(`/households/${id}`, { replace: true })
+          await navigate(`/households/${id}`, { replace: true })
         }}
         onCancel={() => navigate('/')}
       />

@@ -101,6 +101,16 @@ None of this is in the app itself.
 
 [`src/theme.ts`](src/theme.ts) is the one place for fonts, text sizes, colors (light and dark), spacing and corners. Edit a value there and it changes across the app. Components use those values by role, such as `primary` or `h1`, and never contain their own.
 
+## Linter
+
+```bash
+npm run lint
+```
+
+[oxlint](https://oxc.rs) checks the app and its tests, and any warning is a failure. With `oxlint-tsgolint` it also reads the types, which is how it finds a forgotten `await`. The settings are in [`.oxlintrc.json`](.oxlintrc.json).
+
+Code explains itself, so a rule of our own in [`no-comments.ts`](no-comments.ts) rejects comments. The files listed under `overrides` are older than that rule. Take a file off the list once its comments are gone, and never add one.
+
 ## Tests
 
 Tests live in `tests`, split by type. Unit and integration tests use Vitest, and acceptance tests use Playwright.

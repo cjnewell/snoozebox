@@ -5,6 +5,7 @@ import {
   expectReadable,
   heading,
   HOUSEHOLD,
+  openListFromHome,
   ROBIN,
   startHousehold,
 } from './helpers.ts'
@@ -19,7 +20,7 @@ test('someone new makes a household, and is its first caretaker', async ({
   await expect(page).toHaveURL(/\/households\/[0-9a-f-]{36}$/)
   await expect(page.getByText(HOUSEHOLD)).toBeVisible()
 
-  await page.getByRole('link', { name: 'Caretakers' }).click()
+  await openListFromHome(page, 'Caretakers')
   await page.getByRole('button', { name: ROBIN.name }).click()
   // The welcome screen doesn't ask for the last two.
   await expect(dialog(page).getByRole('definition')).toHaveText([

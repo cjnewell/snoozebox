@@ -11,7 +11,7 @@ function SystemBarsColor() {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
-    SystemBars.setStyle({
+    void SystemBars.setStyle({
       style: colorScheme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
     })
   }, [colorScheme])
