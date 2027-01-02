@@ -6,6 +6,7 @@ import {
   breakDatabase,
   expectReadable,
   MILO,
+  requestForFirstBaby,
   returnHome,
   startHouseholdAndOpenList,
 } from './helpers.ts'
@@ -33,6 +34,7 @@ test('offers a retry when the babies cannot be loaded', async ({ page }) => {
   await returnHome(page)
   await expect(page.getByRole('alert')).toContainText('Couldn’t load babies.')
   await expect(babyCards(page)).toHaveCount(0)
+  await expect(requestForFirstBaby(page)).toBeHidden()
 
   await mend()
   await page.getByRole('button', { name: 'Retry' }).click()

@@ -1,6 +1,7 @@
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ChildCareIcon from '@mui/icons-material/ChildCare'
 import GroupIcon from '@mui/icons-material/Group'
+import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import List from '@mui/material/List'
@@ -10,11 +11,13 @@ import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import HouseholdHeader from './HouseholdHeader.tsx'
 import { useHousehold } from './households.ts'
 import Loading from './Loading.tsx'
-import { BABIES, loadPeople, sortPeople } from './people.ts'
+import { BABIES, loadPeople, sortPeople, type Person } from './people.ts'
+import PersonDialog from './PersonDialog.tsx'
 import ThemeMenu from './ThemeMenu.tsx'
 import { useLoaded } from './useLoaded.ts'
 
@@ -74,6 +77,9 @@ function BabyCards() {
       />
     )
   }
+  if (babies.value.length === 0) {
+    return <FirstBaby onAdded={(baby) => babies.setValue([baby])} />
+  }
   return (
     <Stack spacing={2}>
       {sortPeople(babies.value, NAME, 'asc').map((baby) => (
@@ -90,6 +96,28 @@ function BabyCards() {
         </Card>
       ))}
     </Stack>
+  )
+}
+
+function FirstBaby({ onAdded }: { onAdded: (baby: Person) => void }) {
+  const [adding, setAdding] = useState(false)
+
+  return (
+    <Card>
+      <CardContent component={Stack} spacing={2} sx={{ textAlign: 'center' }}>
+        <Typography>Add a baby to start tracking.</Typography>
+        <Button variant="contained" size="large" onClick={() => setAdding(true)}>
+          Add a baby
+        </Button>
+      </CardContent>
+      {adding && (
+        <PersonDialog
+          kind={BABIES}
+          onSaved={onAdded}
+          onClose={() => setAdding(false)}
+        />
+      )}
+    </Card>
   )
 }
 

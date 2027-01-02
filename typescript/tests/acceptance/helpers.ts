@@ -39,6 +39,9 @@ export async function startHousehold(page: Page) {
 
 export type List = 'Babies' | 'Caretakers'
 
+export const requestForFirstBaby = (page: Page) =>
+  page.getByText('Add a baby to start tracking.')
+
 export async function openListFromHome(page: Page, list: List) {
   await page.getByRole('link', { name: list }).click()
   await expect(heading(page)).toHaveText(list)
