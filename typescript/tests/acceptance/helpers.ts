@@ -13,9 +13,12 @@ export const SAM = {
 
 export const MILO = { Name: 'Milo Example', 'Date of birth': '2026-03-14' }
 
+export const ADA = { Name: 'Ada Example', 'Date of birth': '2024-11-02' }
+
 export const dialog = (page: Page) => page.getByRole('dialog')
 export const names = (page: Page) => page.locator('tbody td:first-child')
 export const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+export const babyCards = (page: Page) => page.getByRole('heading', { level: 2 })
 
 export async function choose(form: Locator, field: string, option: string) {
   await form.getByRole('combobox', { name: field }).click()
@@ -39,6 +42,11 @@ export type List = 'Babies' | 'Caretakers'
 export async function openListFromHome(page: Page, list: List) {
   await page.getByRole('link', { name: list }).click()
   await expect(heading(page)).toHaveText(list)
+}
+
+export async function returnHome(page: Page) {
+  await page.getByRole('link', { name: 'Back to home' }).click()
+  await expect(heading(page)).toHaveText('Baby Tracker')
 }
 
 export async function startHouseholdAndOpenList(page: Page, list: List) {

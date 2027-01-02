@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
+  ADA,
   add,
   breakDatabase,
   dialog,
@@ -18,7 +19,7 @@ test('adds, views and edits several babies (H3)', async ({ page }) => {
   await expect(page.getByText(HOUSEHOLD)).toBeVisible()
 
   await add(page, MILO)
-  await add(page, { Name: 'Ada Example', 'Date of birth': '2024-11-02' })
+  await add(page, ADA)
   await expect(names(page)).toHaveText(['Ada Example', 'Milo Example'])
 
   await page.getByRole('button', { name: MILO.Name }).click()
