@@ -3,7 +3,9 @@ import type { StoredRecord } from '../../src/household/records.ts'
 import { addHousehold } from '../../src/household/store.ts'
 import { startHousehold } from '../../src/households.ts'
 
-vi.mock('../../src/household/store.ts', () => ({ addHousehold: vi.fn() }))
+vi.mock('../../src/household/store.ts', () => ({
+  addHousehold: vi.fn<typeof addHousehold>(),
+}))
 
 test('whoever starts a household is its primary, and made its records (H4, H9)', async () => {
   const id = await startHousehold({

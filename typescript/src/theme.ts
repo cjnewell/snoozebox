@@ -108,7 +108,7 @@ export const theme = createTheme({
   },
   components: {
     MuiCssBaseline: {
-      styleOverrides: (theme) => ({
+      styleOverrides: (current) => ({
         body: {
           padding: `${edges.top} ${edges.right} ${edges.bottom} ${edges.left}`,
         },
@@ -118,8 +118,8 @@ export const theme = createTheme({
           position: 'fixed',
           inset: '0 0 auto',
           height: edges.top,
-          zIndex: theme.zIndex.appBar,
-          backgroundColor: theme.vars.palette.background.default,
+          zIndex: current.zIndex.appBar,
+          backgroundColor: current.vars.palette.background.default,
         },
       }),
     },
@@ -134,10 +134,10 @@ export const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: { borderRadius: corners.dialog },
-        root: ({ theme }) => ({
+        root: ({ theme: current }) => ({
           '& .MuiBackdrop-root': {
             backgroundColor: colors.light.scrim,
-            ...theme.applyStyles('dark', { backgroundColor: colors.dark.scrim }),
+            ...current.applyStyles('dark', { backgroundColor: colors.dark.scrim }),
           },
         }),
       },
@@ -149,22 +149,22 @@ export const theme = createTheme({
     MuiButton: { defaultProps: { disableElevation: true } },
     MuiOutlinedInput: {
       styleOverrides: {
-        notchedOutline: ({ theme }) => ({
+        notchedOutline: ({ theme: current }) => ({
           borderColor: colors.light.fieldBorder,
-          ...theme.applyStyles('dark', { borderColor: colors.dark.fieldBorder }),
+          ...current.applyStyles('dark', { borderColor: colors.dark.fieldBorder }),
         }),
       },
     },
     MuiTableCell: {
       styleOverrides: {
-        root: ({ theme }) => ({
+        root: ({ theme: current }) => ({
           fontSize: textSizes.body,
-          borderColor: theme.vars.palette.divider,
+          borderColor: current.vars.palette.divider,
         }),
-        head: ({ theme }) => ({
+        head: ({ theme: current }) => ({
           fontSize: textSizes.label,
           fontWeight: fontWeights.bold,
-          color: theme.vars.palette.text.secondary,
+          color: current.vars.palette.text.secondary,
         }),
       },
     },

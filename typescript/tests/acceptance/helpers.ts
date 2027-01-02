@@ -63,8 +63,12 @@ export async function add(page: Page, details: Record<string, string>) {
 /** Do what Android does when someone makes its back gesture. */
 export async function goBack(page: Page) {
   await page.evaluate(() => {
-    const { App } = (window as any).Capacitor.Plugins
-    return App.notifyListeners('backButton', { canGoBack: true })
+    const { Capacitor } = window as unknown as {
+      Capacitor: {
+        Plugins: { App: { notifyListeners(event: string, data: object): void } }
+      }
+    }
+    Capacitor.Plugins.App.notifyListeners('backButton', { canGoBack: true })
   })
 }
 

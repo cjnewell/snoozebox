@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "preview": "vite preview",
     "android": "npm run build && CAP_TELEMETRY_DISABLED=1 cap run android --url http://localhost:5173 --forwardPorts 5173:5173",
     "ios": "npm run build && CAP_TELEMETRY_DISABLED=1 cap run ios --url http://localhost:5173",
