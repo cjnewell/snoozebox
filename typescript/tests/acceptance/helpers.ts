@@ -1,26 +1,88 @@
-import { expect, type APIRequestContext, type Locator } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
-const API = 'http://127.0.0.1:8001'
+/** The person who starts the household in every test. */
+export const ROBIN = { name: 'Robin Example', relationship: 'Mother' }
+export const HOUSEHOLD = 'The Examples'
 
 export const SAM = {
-  name: 'Sam Example',
-  date_of_birth: '1958-03-14',
-  gender: 'other',
-  caretaker_type: 'grandparent',
+  Name: 'Sam Example',
+  Type: 'Grandparent',
+  'Date of birth': '1958-03-14',
+  Gender: 'Other',
 }
 
-export async function resetData(request: APIRequestContext) {
-  expect((await request.post(`${API}/test/reset`)).ok()).toBe(true)
+export const MILO = { Name: 'Milo Example', 'Date of birth': '2026-03-14' }
+
+export const dialog = (page: Page) => page.getByRole('dialog')
+export const names = (page: Page) => page.locator('tbody td:first-child')
+export const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+
+export async function choose(form: Locator, field: string, option: string) {
+  await form.getByRole('combobox', { name: field }).click()
+  await form.page().getByRole('option', { name: option, exact: true }).click()
 }
 
-export async function addCaretaker(
-  request: APIRequestContext,
-  details: Partial<typeof SAM> = {},
-) {
-  const response = await request.post(`${API}/caretakers`, {
-    data: { ...SAM, ...details },
+/** Go through the welcome screens, ending on the home screen. */
+export async function startHousehold(page: Page) {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'I’m new here' }).click()
+  const form = page.locator('form')
+  await form.getByLabel('Your name').fill(ROBIN.name)
+  await choose(form, 'Relationship to the child', ROBIN.relationship)
+  await form.getByLabel('Household name').fill(HOUSEHOLD)
+  await form.getByRole('button', { name: 'Get started' }).click()
+  await expect(heading(page)).toHaveText('Baby Tracker')
+}
+
+/** Start a household and open one of the lists from its home screen. */
+export async function openList(page: Page, list: 'Babies' | 'Caretakers') {
+  await startHousehold(page)
+  await page.getByRole('link', { name: list }).click()
+  await expect(heading(page)).toHaveText(list)
+}
+
+/** Fill in the open form. Fields with options are chosen, others typed. */
+export async function fillIn(page: Page, details: Record<string, string>) {
+  for (const [field, value] of Object.entries(details)) {
+    if (field === 'Type' || field === 'Gender') {
+      await choose(dialog(page), field, value)
+    } else {
+      await dialog(page).getByLabel(field).fill(value)
+    }
+  }
+}
+
+/** Add someone to the list that is open. */
+export async function add(page: Page, details: Record<string, string>) {
+  await page.getByRole('button', { name: /^Add / }).click()
+  await fillIn(page, details)
+  await dialog(page).getByRole('button', { name: 'Save' }).click()
+  await expect(dialog(page)).toBeHidden()
+}
+
+/** Do what Android does when someone makes its back gesture. */
+export async function goBack(page: Page) {
+  await page.evaluate(() => {
+    const { App } = (window as any).Capacitor.Plugins
+    return App.notifyListeners('backButton', { canGoBack: true })
   })
-  expect(response.ok()).toBe(true)
+}
+
+/**
+ * Make one operation of the on-phone database fail, until the returned function
+ * is called. The rest of the database stays real.
+ */
+export async function breakDatabase(page: Page, operation: 'query' | 'executeSet') {
+  await page.evaluate((name) => {
+    Object.defineProperty(document.querySelector('jeep-sqlite'), name, {
+      configurable: true,
+      value: () => Promise.reject(new Error('Broken by the test')),
+    })
+  }, operation)
+  return () =>
+    page.evaluate((name) => {
+      Reflect.deleteProperty(document.querySelector('jeep-sqlite')!, name)
+    }, operation)
 }
 
 /**

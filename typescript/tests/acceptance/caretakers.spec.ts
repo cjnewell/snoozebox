@@ -1,33 +1,37 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addCaretaker, expectReadable, resetData, SAM } from './helpers.ts'
+import {
+  add,
+  breakDatabase,
+  choose,
+  dialog,
+  expectReadable,
+  HOUSEHOLD,
+  names,
+  openList,
+  ROBIN,
+  SAM,
+} from './helpers.ts'
 
-test.beforeEach(({ request }) => resetData(request))
-
-const dialog = (page: Page) => page.getByRole('dialog')
-const names = (page: Page) => page.locator('tbody td:first-child')
-
-async function choose(page: Page, field: string, option: string) {
-  await dialog(page).getByRole('combobox', { name: field }).click()
-  await page.getByRole('option', { name: option, exact: true }).click()
-}
+// Robin started the household, so is always in the list.
 
 async function openSam(page: Page) {
-  await page.goto('/caretakers')
-  await page.getByRole('button', { name: SAM.name }).click()
+  await openList(page, 'Caretakers')
+  await add(page, SAM)
+  await page.getByRole('button', { name: SAM.Name }).click()
 }
 
-test('adds the first caretaker, which is still there after a refresh', async ({
+test('adds a caretaker, which is still there after a refresh', async ({
   page,
 }) => {
-  await page.goto('/caretakers')
-  await expect(page.getByText('No caretakers yet')).toBeVisible()
+  await openList(page, 'Caretakers')
+  await expect(page.getByText(HOUSEHOLD)).toBeVisible()
 
   await page.getByRole('button', { name: 'Add caretaker' }).click()
   await expect(dialog(page)).toHaveAccessibleName('Add caretaker')
   await dialog(page).getByLabel('Name').fill('Alex Example')
-  await choose(page, 'Type', 'Father')
+  await choose(dialog(page), 'Type', 'Father')
   await dialog(page).getByLabel('Date of birth').fill('1992-04-17')
-  await choose(page, 'Gender', 'Male')
+  await choose(dialog(page), 'Gender', 'Male')
   await dialog(page).getByRole('button', { name: 'Save' }).click()
 
   await expect(dialog(page)).toBeHidden()
@@ -37,12 +41,9 @@ test('adds the first caretaker, which is still there after a refresh', async ({
   await expect(row).toBeVisible()
 })
 
-test('shows every detail of a caretaker, then closes', async ({
-  page,
-  request,
-}) => {
-  await addCaretaker(request)
-  await page.goto('/caretakers')
+test('shows every detail of a caretaker, then closes', async ({ page }) => {
+  await openList(page, 'Caretakers')
+  await add(page, SAM)
 
   // Anywhere on the row works, not only the name.
   await page.getByRole('cell', { name: 'Grandparent' }).click()
@@ -63,13 +64,10 @@ test('shows every detail of a caretaker, then closes', async ({
   await expect(dialog(page)).toBeHidden()
 })
 
-test('can be opened and closed with only a keyboard', async ({
-  page,
-  request,
-}) => {
-  await addCaretaker(request)
-  await page.goto('/caretakers')
-  const sam = page.getByRole('button', { name: SAM.name })
+test('can be opened and closed with only a keyboard', async ({ page }) => {
+  await openList(page, 'Caretakers')
+  await add(page, SAM)
+  const sam = page.getByRole('button', { name: SAM.Name })
 
   await sam.focus()
   await page.keyboard.press('Enter')
@@ -80,8 +78,7 @@ test('can be opened and closed with only a keyboard', async ({
   await expect(sam).toBeFocused()
 })
 
-test('edits a caretaker in the same dialog', async ({ page, request }) => {
-  await addCaretaker(request)
+test('edits a caretaker in the same dialog', async ({ page }) => {
   await openSam(page)
   await dialog(page).getByRole('button', { name: 'Edit' }).click()
 
@@ -92,9 +89,9 @@ test('edits a caretaker in the same dialog', async ({ page, request }) => {
   await expect(dialog(page).getByLabel('Gender')).toHaveText('Other')
 
   await dialog(page).getByLabel('Name').fill('Sam Changed')
-  await choose(page, 'Type', 'Guardian')
+  await choose(dialog(page), 'Type', 'Guardian')
   await dialog(page).getByLabel('Date of birth').fill('1960-01-02')
-  await choose(page, 'Gender', 'Female')
+  await choose(dialog(page), 'Gender', 'Female')
   await dialog(page).getByRole('button', { name: 'Save' }).click()
 
   await expect(dialog(page)).toHaveAccessibleName('Sam Changed')
@@ -105,11 +102,13 @@ test('edits a caretaker in the same dialog', async ({ page, request }) => {
   ])
   await dialog(page).getByRole('button', { name: 'Close' }).click()
   await page.reload()
-  await expect(page.locator('tbody tr')).toHaveText(['Sam ChangedGuardian'])
+  await expect(page.locator('tbody tr')).toHaveText([
+    'Robin ExampleMother',
+    'Sam ChangedGuardian',
+  ])
 })
 
-test('cancelling an edit changes nothing', async ({ page, request }) => {
-  await addCaretaker(request)
+test('cancelling an edit changes nothing', async ({ page }) => {
   await openSam(page)
   await dialog(page).getByRole('button', { name: 'Edit' }).click()
   await dialog(page).getByLabel('Name').fill('Someone Else')
@@ -117,11 +116,11 @@ test('cancelling an edit changes nothing', async ({ page, request }) => {
 
   await expect(dialog(page)).toHaveAccessibleName('Sam Example')
   await dialog(page).getByRole('button', { name: 'Close' }).click()
-  await expect(names(page)).toHaveText(['Sam Example'])
+  await expect(names(page)).toHaveText([ROBIN.name, SAM.Name])
 })
 
 test('cancelling an add changes nothing', async ({ page }) => {
-  await page.goto('/caretakers')
+  await openList(page, 'Caretakers')
   await page.getByRole('button', { name: 'Add caretaker' }).click()
   await dialog(page).getByLabel('Name').fill('Someone Else')
 
@@ -131,11 +130,11 @@ test('cancelling an add changes nothing', async ({ page }) => {
 
   await dialog(page).getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog(page)).toBeHidden()
-  await expect(page.getByText('No caretakers yet')).toBeVisible()
+  await expect(names(page)).toHaveText([ROBIN.name])
 })
 
 test('explains what is wrong before saving', async ({ page }) => {
-  await page.goto('/caretakers')
+  await openList(page, 'Caretakers')
   await page.getByRole('button', { name: 'Add caretaker' }).click()
   await dialog(page).getByRole('button', { name: 'Save' }).click()
 
@@ -158,60 +157,53 @@ test('explains what is wrong before saving', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('sorts by clicking a column, and reverses on a second click', async ({
-  page,
-  request,
-}) => {
-  await addCaretaker(request, { name: 'Casey', caretaker_type: 'father' })
-  await addCaretaker(request, { name: 'Alex', caretaker_type: 'other' })
-  await addCaretaker(request, { name: 'Drew', caretaker_type: 'mother' })
-  await addCaretaker(request, { name: 'Blake', caretaker_type: 'father' })
-  await page.goto('/caretakers')
+test('sorts by clicking a column, and reverses on a second click', async ({ page }) => {
+  await openList(page, 'Caretakers')
+  const others = { 'Date of birth': '1990-01-01', Gender: 'Other' }
+  await add(page, { ...others, Name: 'Casey', Type: 'Father' })
+  await add(page, { ...others, Name: 'Alex', Type: 'Other' })
+  await add(page, { ...others, Name: 'Blake', Type: 'Father' })
   const header = (name: string) => page.getByRole('columnheader', { name })
 
-  await expect(names(page)).toHaveText(['Alex', 'Blake', 'Casey', 'Drew'])
+  await expect(names(page)).toHaveText(['Alex', 'Blake', 'Casey', ROBIN.name])
   await expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
 
   await header('Name').getByRole('button').click()
-  await expect(names(page)).toHaveText(['Drew', 'Casey', 'Blake', 'Alex'])
+  await expect(names(page)).toHaveText([ROBIN.name, 'Casey', 'Blake', 'Alex'])
   await expect(header('Name')).toHaveAttribute('aria-sort', 'descending')
 
   await header('Type').getByRole('button').click()
-  await expect(names(page)).toHaveText(['Drew', 'Blake', 'Casey', 'Alex'])
+  await expect(names(page)).toHaveText([ROBIN.name, 'Blake', 'Casey', 'Alex'])
   await expect(header('Type')).toHaveAttribute('aria-sort', 'ascending')
 
   await header('Type').getByRole('button').click()
-  await expect(names(page)).toHaveText(['Alex', 'Blake', 'Casey', 'Drew'])
+  await expect(names(page)).toHaveText(['Alex', 'Blake', 'Casey', ROBIN.name])
 })
 
-// These two cut the connection to the API. Nothing stands in for its answers.
+test('offers a retry when the list cannot be loaded', async ({ page }) => {
+  await openList(page, 'Caretakers')
+  await page.getByRole('link', { name: 'Back to home' }).click()
 
-test('offers a retry when the list cannot be loaded', async ({
-  page,
-  request,
-}) => {
-  await addCaretaker(request)
-  await page.route('**/api/**', (route) => route.abort())
-  await page.goto('/caretakers')
+  const mend = await breakDatabase(page, 'query')
+  await page.getByRole('link', { name: 'Caretakers' }).click()
   await expect(page.getByRole('alert')).toContainText('load caretakers')
 
-  await page.unroute('**/api/**')
+  await mend()
   await page.getByRole('button', { name: 'Retry' }).click()
-  await expect(names(page)).toHaveText(['Sam Example'])
+  await expect(names(page)).toHaveText([ROBIN.name])
 })
 
-test('keeps what was typed when saving fails', async ({ page, request }) => {
-  await addCaretaker(request)
+test('keeps what was typed when saving fails', async ({ page }) => {
   await openSam(page)
   await dialog(page).getByRole('button', { name: 'Edit' }).click()
   await dialog(page).getByLabel('Name').fill('Sam Changed')
 
-  await page.route('**/api/**', (route) => route.abort())
+  const mend = await breakDatabase(page, 'executeSet')
   await dialog(page).getByRole('button', { name: 'Save' }).click()
   await expect(dialog(page).getByRole('alert')).toContainText('save')
   await expect(dialog(page).getByLabel('Name')).toHaveValue('Sam Changed')
 
-  await page.unroute('**/api/**')
+  await mend()
   await dialog(page).getByRole('button', { name: 'Save' }).click()
   await expect(dialog(page)).toHaveAccessibleName('Sam Changed')
 })
@@ -219,17 +211,16 @@ test('keeps what was typed when saving fails', async ({ page, request }) => {
 for (const mode of ['light', 'dark'] as const) {
   test(`the list, dialog and form are readable in ${mode} mode`, async ({
     page,
-    request,
   }) => {
     await page.emulateMedia({ colorScheme: mode })
-    await addCaretaker(request)
-    await page.goto('/caretakers')
+    await openList(page, 'Caretakers')
+    await add(page, SAM)
     await expectReadable(page.getByRole('heading', { level: 1 }), mode)
-    await expectReadable(page.getByText('Type'), mode)
-    await expectReadable(page.getByRole('button', { name: SAM.name }), mode)
+    await expectReadable(page.getByText('Type', { exact: true }), mode)
+    await expectReadable(page.getByRole('button', { name: SAM.Name }), mode)
     await expectReadable(page.getByRole('cell', { name: 'Grandparent' }), mode)
 
-    await page.getByRole('button', { name: SAM.name }).click()
+    await page.getByRole('button', { name: SAM.Name }).click()
     await expectReadable(dialog(page).getByRole('heading'), mode)
     await expectReadable(dialog(page).getByText('Date of birth'), mode)
     await expectReadable(dialog(page).getByText('14 March 1958'), mode)

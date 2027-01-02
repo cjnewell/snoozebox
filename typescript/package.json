@@ -8,12 +8,19 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "android": "npm run build && CAP_TELEMETRY_DISABLED=1 cap run android --url http://localhost:5173 --forwardPorts 5173:5173",
+    "ios": "npm run build && CAP_TELEMETRY_DISABLED=1 cap run ios --url http://localhost:5173",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:acceptance": "playwright test"
   },
   "dependencies": {
+    "@capacitor-community/sqlite": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource-variable/nunito": "^6.0.1",
@@ -24,12 +31,15 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "jeep-sqlite": "2.8.0",
     "oxlint": "^1.97.0",
+    "sql.js": "1.11.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
