@@ -112,5 +112,5 @@ places above, and remove them.
 
 - Go through "Done when" item by item, and name the test that proves each one.
 - List the **By hand** steps for the user. Never report one as done.
-- List what changed in the spec, and why.
+- Update the status in the spec, and list what else changed in it and why.
 - Say what the next piece is. It's built in a new session.
