@@ -49,7 +49,7 @@ Until piece 3 is done, mistakes can't be corrected.
   screen.
 - Update the tests that reach those lists or the theme from the home screen:
   `openList` in `tests/acceptance/helpers.ts`, and `home.spec.ts`, `back.spec.ts`,
-  `babies.spec.ts` and `caretakers.spec.ts`. What they check stays the same.
+  `babies.spec.ts`, `caretakers.spec.ts` and `welcome.spec.ts`. What they check stays the same.
 
 **Done when**
 
@@ -58,13 +58,15 @@ Until piece 3 is done, mistakes can't be corrected.
   (N1, N2).
 - Babies, Caretakers and all three theme choices work from the cog, and none is on the home
   screen itself (N5). The theme is still remembered.
-- The back gesture closes the theme menu, then the dialog, and then leaves the app.
+- The back gesture closes the theme menu, then the dialog.
 - A failure to load the babies shows a message and Retry.
 - **By hand, and worth doing first:** on an Android phone and an iPhone or its simulator, open
   [a page with a `datetime-local` field](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/datetime-local)
   in the browser and enter "yesterday, 9:30pm". Piece 3 depends on that field. **If it's awkward,**
   tell the owner before piece 3. The likely change is a separate date and time field for each
   time.
+- **By hand:** on an Android phone, with the dialog closed, the back gesture on home leaves the
+  app. A browser can't show this.
 
 **Not in this piece:** anything about sleep.
 
