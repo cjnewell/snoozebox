@@ -191,6 +191,7 @@ To lock it: pad with `sodium.pad(text, 512)`, then `seal` with the household key
 | `invite` | `invite_id`, `secret`. Lets either primary approve |
 
 The rules for caretakers and babies are in `typescript/src/people.ts` and `fields.ts`.
+Trackers add their own types, starting with [`sleep`](../sleep-tracker/design.md#a-sleep-record).
 
 A caretaker without a phone is just a `caretaker` record. When someone joins, they pick
 which caretaker they are, or add themselves, and that sets `caretaker_id`.

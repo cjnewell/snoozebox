@@ -213,6 +213,10 @@ Email and notifications, Logs.
   were entered (P1, P2, P4). No ID in the database is a UUIDv7.
 - 404, 401 and 500 responses never erase anything from a phone.
 
+**If the [sleep tracker](../sleep-tracker/README.md) is built by then:** two phones can each start a
+sleep for one baby before they sync, which leaves two unfinished sleeps. Its screens allow for
+only one. Ask the owner what to show.
+
 ## 6. Joining
 
 **Goal:** a second person joins a household, by QR code or link.
@@ -325,6 +329,10 @@ new phone. Also `key-carry-results.md` from piece 2.
 - The latest version of a record is never deleted, however old it is.
 - Exported files (E3) open in a spreadsheet, with accents, commas and line breaks intact. Text
   starting with `=`, `+`, `-` or `@` doesn't run as a formula.
+
+**If the [sleep tracker](../sleep-tracker/README.md) is built by then:** deleted sleeps can be
+restored too, so its "This can’t be undone" has to change. Ask the owner what happens to a
+baby's sleeps when the baby is deleted, and how a sleep's times awake should look in a CSV file.
 
 ## 10. Ending
 

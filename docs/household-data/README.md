@@ -160,7 +160,8 @@ Privacy is the reason for this design. Saving storage cost is not.
 - Joining two households into one, including a fresh start and a recovered history
 - More than two primaries
 - Detecting that two people logged the same event
-- Any kind of tracking, such as sleep or feeds. Those are separate features
+- Any kind of tracking, such as sleep or feeds. Those are separate features, starting with
+  the [sleep tracker](../sleep-tracker/README.md)
 - Photos
 - Charging money
 - Archive storage for old data. Quiet households are deleted instead

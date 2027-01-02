@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep tracker: workflows</title>
+<style>
+/* Colors, corners and text sizes come from typescript/src/theme.ts. */
+:root{--primary:#2F6F68;--onPrimary:#FFFFFF;--bg:#FAF7F2;--surface:#FFFFFF;--text:#26322F;--text2:#5C6B67;--divider:#E4DFD6;--field:#7F8C88;--error:#B3261E;--dim:#A3A7A3;--desk:#ECE8E0;--tap:#C2410C}
+[data-mode=dark]{--primary:#8CCBBF;--onPrimary:#10302B;--bg:#1B2428;--surface:#253035;--text:#E8ECEA;--text2:#A9B7B4;--divider:#37444A;--field:#7C8C90;--error:#F2B8B5;--dim:#10171A;--desk:#0D1214;--tap:#FDBA74}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--desk);color:var(--text);font:400 15px/1.45 "Nunito Variable",Nunito,system-ui,sans-serif}
+h1{font-size:24px;margin:0}h2{font-size:19px;margin:0 0 2px}
+header.page{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+header.page button{font:inherit;font-weight:700;color:var(--primary);background:none;border:1px solid var(--primary);border-radius:10px;padding:6px 14px;cursor:pointer}
+.key{color:var(--text2);margin:0 0 20px}.key span{outline:3px solid var(--tap);border-radius:6px;padding:0 6px;margin-right:4px}
+nav{margin:0 0 24px}nav a{color:var(--primary);display:block;padding:2px 0}
+section{margin:0 0 36px;border-top:1px solid var(--field);padding-top:16px}
+section>p{margin:0 0 14px;color:var(--text2)}
+.steps{display:flex;flex-wrap:wrap;gap:22px 18px;list-style:none;margin:0;padding:0}
+.steps li{width:252px;display:flex;flex-direction:column}
+.cap{margin:0 0 8px;min-height:66px}.cap b{color:var(--tap)}
+.phone{flex:1;min-height:430px;background:var(--bg);border:1px solid var(--field);border-radius:24px;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.phone.dim{background:var(--dim);justify-content:center}
+.head{display:flex;align-items:center;gap:8px}.head div{flex:1}.head strong{font-size:20px;line-height:1.25;display:block}
+small{font-size:13px;color:var(--text2);display:block}
+svg{width:22px;height:22px;fill:var(--text2);flex:none;display:block}svg.p{fill:var(--primary)}
+.card{background:var(--surface);border:1px solid var(--divider);border-radius:16px;padding:12px}
+.dialog{background:var(--surface);border-radius:20px;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px}.row>div{flex:1}
+.line{border-top:1px solid var(--divider);padding-top:10px}
+.name{font-weight:700;margin-bottom:8px}
+.title{font-size:19px;font-weight:700;line-height:1.3}
+.btn{border-radius:10px;border:1px solid var(--primary);color:var(--primary);font-weight:700;text-align:center;padding:10px}
+.btn.fill{background:var(--primary);color:var(--onPrimary)}
+.link{color:var(--primary);font-weight:700}.link.err{color:var(--error)}
+.big{font-size:34px;font-weight:700;line-height:1.2}.mid{text-align:center}
+.timer{display:flex;flex-direction:column;gap:12px;padding:14px 12px}
+.bar{display:flex;gap:2px;height:13px}.bar i{background:var(--primary);border-radius:3px;min-width:3px}.bar i.awake{background:none;border:1px dashed var(--text2)}
+.ends{display:flex;justify-content:space-between}
+.field{border:1px solid var(--field);border-radius:10px;padding:5px 10px}.field.new{border:2px solid var(--primary)}
+.foot{display:flex;justify-content:flex-end;align-items:center;gap:16px}.foot .btn{padding:8px 16px}
+.msg{color:var(--error);font-size:13px;margin-top:3px}.alert{border:1px solid var(--error);color:var(--error);border-radius:10px;padding:8px 10px;font-size:14px}
+.field.bad{border:2px solid var(--error)}
+.tap{outline:3px solid var(--tap);outline-offset:3px;border-radius:10px}
+.past{display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+<header class="page"><h1>Sleep tracker: workflows</h1><button id="mode" type="button">Show dark mode</button></header>
+<p class="key"><span>outlined</span> is what gets tapped. In a bar, solid is asleep and dashed is awake.</p>
+<nav aria-label="Workflows"></nav>
+<main></main>
+<script>
+// Icons are the Material ones the app uses.
+const PATHS={
+  sleep:'M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96',
+  baby:'M12 3a9 9 0 0 0-8.1 5.2 4 4 0 0 0 0 7.6 9 9 0 0 0 16.2 0 4 4 0 0 0 0-7.6A9 9 0 0 0 12 3m0 2c3 0 5.600 2 6.700 5h.3a2 2 0 0 1 0 4h-.3c-1.100 3-3.700 5-6.700 5s-5.600-2-6.700-5H5a2 2 0 0 1 0-4h.3C6.400 7 9 5 12 5M7.500 14a5 5 0 0 0 9 0zM9.500 9.250a1.250 1.250 0 1 0 0 2.500 1.250 1.250 0 0 0 0-2.500m5 0a1.250 1.250 0 1 0 0 2.500 1.250 1.250 0 0 0 0-2.500',
+  group:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3m-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5m8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5',
+  next:'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+  back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z',
+  edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z',
+  close:'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  cog:'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6',
+  bin:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',
+  contrast:'M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10m1-17.93c3.94.49 7 3.85 7 7.93s-3.05 7.44-7 7.93z'}
+const icon=(name,primary)=>`<svg viewBox="0 0 24 24" class="${primary?'p':''}" aria-hidden="true"><path d="${PATHS[name]}"/></svg>`
+const HOME='The Rivera home'
+
+// Sleeps, as minutes asleep and awake in turn.
+const NIGHT={when:'7:00pm to 6:00am',sum:'10h 30m asleep, woke once',bar:[150,30,480]}
+const NAP={when:'1:05pm to 3:05pm',sum:'2h asleep',bar:[120]}
+const bar=(parts)=>`<div class="bar">${parts.map((m,i)=>`<i class="${i%2?'awake':''}" style="flex:${m}"></i>`).join('')}</div>`
+
+// Each screen takes what to show, then `t`, the name of the thing being tapped.
+const on=(t,name)=>t===name?'tap':''
+const phone=(inner,dim)=>`<div class="phone ${dim?'dim':''}">${inner}</div>`
+const dialog=(inner)=>phone(`<div class="dialog">${inner}</div>`,true)
+
+const home=(children,t)=>phone(`
+  <div class="head"><div><strong>Baby Tracker</strong><small>${HOME}</small></div><span class="${on(t,'cog')}">${icon('cog',1)}</span></div>
+  ${children.length?children.map(([name,status])=>`<div class="card"><div class="name">${name}</div>
+    <div class="row ${on(t,name)}">${icon('sleep',1)}<div>Sleep<small>${status}</small></div>${icon('next')}</div></div>`).join('')
+  :`<div class="card mid" style="padding:24px 12px"><div style="margin-bottom:14px">Add a baby to start tracking.</div><div class="btn fill ${on(t,'add')}">Add a baby</div></div>`}`)
+
+const pastList=(days,t)=>`<div class="past"><div class="row"><div style="font-weight:700">Past sleeps</div><span class="link ${on(t,'add')}">Add</span></div>
+  ${days.length?days.map(([day,sleeps])=>`<small>${day}</small>${sleeps.map((s)=>`<div class="card"><div class="${on(t,s.when)}"><div class="row"><div>${s.when}<small>${s.sum}</small></div>${icon('next')}</div><div style="margin-top:8px">${bar(s.bar)}</div></div>${s.resume?`<div style="margin-top:10px"><span class="link ${on(t,'resume')}" style="padding:2px 4px">Resume</span></div>`:''}</div>`).join('')}`).join(''):'<small>No sleeps yet</small>'}</div>`
+
+const sleep=({state,at,total,woke,parts,from,to,since,past,problem},t)=>phone(`
+  <div class="head">${icon('back')}<div><strong>Ada’s sleep</strong><small>${HOME}</small></div></div>
+  ${state==='none'?`<div class="btn fill ${on(t,'start')}">Start sleep</div>`:`<div class="card timer">
+    <div class="mid"><small>${state==='running'?'Asleep now':`Stopped at ${at}`}</small><div class="big">${total}</div><small>asleep${woke?` in total, ${woke}`:''}</small></div>
+    <div>${bar(parts)}<div class="ends"><small>${from}</small><small>${to}</small></div></div>
+    <div class="row"><div><small>${since[0]}</small>${since[1]}</div><span class="${on(t,'edit')}">${icon('edit',1)}</span></div>
+    ${problem?`<div class="alert">${problem}</div>`:''}${state==='running'?`<div class="btn fill ${on(t,'stop')}">Stop</div>`:`<div class="btn fill ${on(t,'resume')}">Resume</div><div class="btn ${on(t,'end')}">End sleep</div>`}</div>`}
+  ${pastList(past,t)}`)
+
+const field=([label,value,changed,problem])=>`<div><div class="field ${problem?'bad':changed?'new':''}"><small>${label}</small>${value||'&nbsp;'}</div>${problem?`<div class="msg">${problem}</div>`:''}</div>`
+const form=(title,{fields,awake=[],total,problem},t)=>dialog(`<div class="title">${title}</div>${fields.map(field).join('')}
+  ${awake.map((pair)=>`<div class="row line"><div style="font-weight:700">Time awake</div>${icon('bin')}</div>${pair.map(field).join('')}`).join('')}
+  <div><span class="link ${on(t,'awake')}">+ Add a time awake</span></div>
+  ${total?`<small>${total}</small>`:''}${problem?`<div class="alert">${problem}</div>`:''}
+  <div class="foot"><span class="link">Cancel</span><span class="btn fill ${on(t,'save')}">Save</span></div>`)
+
+const details=({when,sum,parts,rows,by='Added by Maria'},t)=>dialog(`
+  <div class="row"><div class="title">${when}</div><span class="${on(t,'edit')}">${icon('edit',1)}</span><span class="${on(t,'close')}">${icon('close')}</span></div>
+  <small>${sum}</small>${bar(parts)}
+  ${rows.map(([what,span,length])=>`<div class="row line"><div>${what}<small>${span}</small></div>${length}</div>`).join('')}
+  <small class="line">${by}</small><div><span class="link err ${on(t,'delete')}">Delete sleep</span></div>`)
+
+const YESTERDAY=['Yesterday',[NAP]]
+const nightPast=[['Today',[{...NIGHT,resume:1}]],YESTERDAY]
+const LEO=['Leo','Last sleep ended 2:40pm']
+const nightRows=(end,length)=>[['Asleep','7:00pm to 9:30pm','2h 30m'],['Awake','9:30pm to 10:00pm','30m'],['Asleep',`10:00pm to ${end}`,length]]
+const stopped930={state:'stopped',at:'9:30pm',total:'2h 30m',parts:[150],from:'7:00pm',to:'9:30pm',since:['Woke up','9:30pm'],past:[['Today',[NAP]]]}
+
+const FLOWS=[
+['Log a night when the baby wakes once','The most common use. 2 taps to start, then 1 tap each time Ada wakes or settles, and 1 to end.',[
+  ['7:00pm. Ada is asleep. Open the app and <b>tap Sleep</b> under Ada.',home([['Ada','Last sleep ended 3:05pm'],LEO],'Ada')],
+  ['<b>Tap Start sleep.</b>',sleep({state:'none',past:[['Today',[{...NAP,resume:1}]]]},'start')],
+  ['9:30pm. Ada wakes. <b>Tap Stop.</b>',sleep({state:'running',total:'2h 30m',parts:[150],from:'7:00pm',to:'now',since:['Fell asleep','7:00pm'],past:[['Today',[NAP]]]},'stop')],
+  ['10:00pm. Ada is asleep again. <b>Tap Resume.</b>',sleep(stopped930,'resume')],
+  ['6:00am. Ada wakes. The gap stays visible. <b>Tap Stop.</b>',sleep({state:'running',total:'10h 30m',woke:'woke once',parts:NIGHT.bar,from:'7:00pm',to:'now',since:['Asleep again','10:00pm'],past:[YESTERDAY]},'stop')],
+  ['Ada is up for the day. <b>Tap End sleep.</b>',sleep({state:'stopped',at:'6:00am',total:'10h 30m',woke:'woke once',parts:NIGHT.bar,from:'7:00pm',to:'6:00am',since:['Woke up','6:00am'],past:[YESTERDAY]},'end')],
+  ['Done. The night is in the list, and a new sleep can be started.',sleep({state:'none',past:nightPast})],
+]],
+['You ended the sleep, but the baby went back to sleep','1 tap to carry on, from the latest sleep in the list.',[
+  ['9:35pm. You tapped End sleep, thinking Ada was up. At 10:00pm Ada is asleep again. <b>Tap Resume.</b>',sleep({state:'none',past:[['Today',[{when:'7:00pm to 9:30pm',sum:'2h 30m asleep',bar:[150],resume:1},NAP]]]},'resume')],
+  ['10:00pm. The same sleep is running again, and shows the time awake.',sleep({state:'running',total:'2h 30m',woke:'woke once',parts:[150,30,4],from:'7:00pm',to:'now',since:['Asleep again','10:00pm'],past:[['Today',[NAP]]]})],
+]],
+['You stopped the timer, then fell asleep before resuming','Nothing is lost. One form fixes the night.',[
+  ['6:00am. It still says 9:30pm, but Ada slept from 10:00pm until now. <b>Tap the pencil.</b>',sleep({...stopped930,past:[YESTERDAY]},'edit')],
+  ['The form opens with what was logged. <b>Tap Add a time awake.</b>',form('Edit sleep',{fields:[['Fell asleep','31 Dec, 7:00pm'],['Woke up','31 Dec, 9:30pm']],total:'2h 30m asleep in total'},'awake')],
+  ['Enter 9:30pm to 10:00pm, and change Woke up to 6:00am. <b>Tap Save.</b>',form('Edit sleep',{fields:[['Fell asleep','31 Dec, 7:00pm'],['Woke up','1 Jan, 6:00am',1]],awake:[[['Woke','31 Dec, 9:30pm',1],['Back asleep','31 Dec, 10:00pm',1]]],total:'10h 30m asleep in total'},'save')],
+  ['The whole night is right. <b>Tap End sleep.</b>',sleep({state:'stopped',at:'6:00am',total:'10h 30m',woke:'woke once',parts:NIGHT.bar,from:'7:00pm',to:'6:00am',since:['Woke up','6:00am'],past:[YESTERDAY]},'end')],
+  ['Done.',sleep({state:'none',past:nightPast})],
+]],
+['You pressed Start late','The timer keeps running while you fix it.',[
+  ['1:20pm. You pressed Start at 1:15pm, but Ada fell asleep at 1:05pm. <b>Tap the pencil.</b>',sleep({state:'running',total:'5m',parts:[5],from:'1:15pm',to:'now',since:['Fell asleep','1:15pm'],past:[['Today',[NIGHT]]]},'edit')],
+  ['There is no Woke up yet, because Ada is still asleep. Change the time and <b>tap Save.</b>',form('Edit sleep',{fields:[['Fell asleep','1 Jan, 1:05pm',1]],total:'15m asleep so far'},'save')],
+  ['The total now counts from 1:05pm.',sleep({state:'running',total:'15m',parts:[15],from:'1:05pm',to:'now',since:['Fell asleep','1:05pm'],past:[['Today',[NIGHT]]]})],
+]],
+['You pressed Stop late, and notice that evening','Any past sleep can be corrected.',[
+  ['You pressed Stop at 6:20am, but Ada woke at 6:00am. Open the app and <b>tap Sleep.</b>',home([['Ada','Last sleep ended 6:20am'],LEO],'Ada')],
+  ['<b>Tap the sleep.</b>',sleep({state:'none',past:[['Today',[{when:'7:00pm to 6:20am',sum:'10h 50m asleep, woke once',bar:[150,30,500],resume:1}]],YESTERDAY]},'7:00pm to 6:20am')],
+  ['<b>Tap the pencil.</b>',details({when:'7:00pm to 6:20am',sum:'10h 50m asleep, woke once',parts:[150,30,500],rows:nightRows('6:20am','8h 20m')},'edit')],
+  ['Change Woke up to 6:00am and <b>tap Save.</b>',form('Edit sleep',{fields:[['Fell asleep','31 Dec, 7:00pm'],['Woke up','1 Jan, 6:00am',1]],awake:[[['Woke','31 Dec, 9:30pm'],['Back asleep','31 Dec, 10:00pm']]],total:'10h 30m asleep in total'},'save')],
+  ['The corrected sleep. <b>Tap the cross</b> to go back to the list.',details({when:NIGHT.when,sum:NIGHT.sum,parts:NIGHT.bar,rows:nightRows('6:00am','8h')},'close')],
+  ['The list shows the corrected times.',sleep({state:'none',past:nightPast})],
+]],
+['Add a nap afterwards','A grandparent had Ada this afternoon. Only the first two times are needed.',[
+  ['That evening. Open the app and <b>tap Sleep.</b>',home([['Ada','Last sleep ended 6:00am'],LEO],'Ada')],
+  ['<b>Tap Add</b>, next to Past sleeps.',sleep({state:'none',past:nightPast},'add')],
+  ['Enter the two times. Ada woke in the middle, so <b>tap Add a time awake.</b> If not, just save.',form('Add a past sleep',{fields:[['Fell asleep','1 Jan, 1:00pm',1],['Woke up','1 Jan, 3:00pm',1]],total:'2h asleep in total'},'awake')],
+  ['Enter when Ada was awake. <b>Tap Save.</b>',form('Add a past sleep',{fields:[['Fell asleep','1 Jan, 1:00pm'],['Woke up','1 Jan, 3:00pm']],awake:[[['Woke','1 Jan, 2:00pm',1],['Back asleep','1 Jan, 2:15pm',1]]],total:'1h 45m asleep in total'},'save')],
+  ['The nap is in the list.',sleep({state:'none',past:[['Today',[{when:'1:00pm to 3:00pm',sum:'1h 45m asleep, woke once',bar:[60,15,45],resume:1},NIGHT]]]})],
+]],
+['Delete a sleep logged by accident','The app asks first, because this can’t be undone.',[
+  ['You started and ended a sleep by mistake. <b>Tap it.</b>',sleep({state:'none',past:[['Today',[{when:'2:10pm to 2:11pm',sum:'1m asleep',bar:[1],resume:1},NIGHT]]]},'2:10pm to 2:11pm')],
+  ['<b>Tap Delete sleep.</b>',details({when:'2:10pm to 2:11pm',sum:'1m asleep',parts:[1],rows:[['Asleep','2:10pm to 2:11pm','1m']]},'delete')],
+  ['<b>Tap Delete</b> to confirm.',dialog(`<div class="title">Delete this sleep?</div><div>Ada’s sleep from 2:10pm to 2:11pm will be deleted. This can’t be undone.</div><div class="foot"><span class="link">Cancel</span><span class="link err tap">Delete</span></div>`)],
+  ['It’s gone. Resume moves to the sleep that is now the latest.',sleep({state:'none',past:[['Today',[{...NIGHT,resume:1}]]]})],
+]],
+['First time: add a baby, and find them again behind the cog','Babies and Caretakers leave the home screen.',[
+  ['A new household has no babies yet. <b>Tap Add a baby.</b>',home([],'add')],
+  ['The form is the one the app has now. Fill it in and <b>tap Save.</b>',dialog(`<div class="title">Add baby</div>${field(['Name','Ada',1])}${field(['Date of birth','12 Sep 2026',1])}<div class="foot"><span class="link">Cancel</span><span class="btn fill tap">Save</span></div>`)],
+  ['Ada’s card is there, ready to track. Later, to change Ada’s details, <b>tap the cog.</b>',home([['Ada','No sleeps yet']],'cog')],
+  ['<b>Tap Babies.</b>',dialog(`<div class="row"><div class="title">Settings</div>${icon('close')}</div><div class="row tap">${icon('baby',1)}<div>Babies</div>${icon('next')}</div><div class="row line">${icon('group',1)}<div>Caretakers</div>${icon('next')}</div><div class="row line">${icon('contrast',1)}<div>Light or dark<small>System</small></div>${icon('next')}</div>`)],
+  ['The Babies screen, unchanged.',phone(`<div class="head">${icon('back')}<div><strong>Babies</strong><small>${HOME}</small></div></div><div class="card"><div class="row"><small style="flex:1;font-weight:700">Name</small><small style="flex:1;font-weight:700">Date of birth</small></div><div class="row line" style="margin-top:8px"><div style="font-weight:700">Ada</div><div style="color:var(--text2)">12 September 2026</div></div></div><div class="btn fill" style="margin:auto 0 0 auto;width:52px;height:52px;border-radius:16px;font-size:24px;line-height:30px">+</div>`)],
+]],
+['Other states: errors, and the light or dark menu','Separate moments, not steps.',[
+  ['Times that can’t be right. Each message sits under its field.',form('Add a past sleep',{fields:[['Fell asleep','1 Jan, 3:00pm'],['Woke up','1 Jan, 1:00pm',0,'Woke up must be after Fell asleep']],awake:[[['Woke','',0,'Enter a full date and time'],['Back asleep','',0,'Enter a full date and time']]]})],
+  ['Someone already logged this nap. The message says which sleep is in the way.',form('Add a past sleep',{fields:[['Fell asleep','1 Jan, 1:00pm'],['Woke up','1 Jan, 3:00pm']],total:'2h asleep in total',problem:'Ada already has a sleep from 1:10pm to 2:50pm. Change the times here, or edit that one instead.'})],
+  ['The phone couldn’t save a tap on Stop. The timer carries on.',sleep({state:'running',total:'2h 30m',parts:[150],from:'7:00pm',to:'now',since:['Fell asleep','7:00pm'],problem:'Couldn’t save. Try again.',past:[['Today',[NAP]]]})],
+  ['The sleeps couldn’t be loaded.',phone(`<div class="head">${icon('back')}<div><strong>Ada’s sleep</strong><small>${HOME}</small></div></div><div class="alert row"><div>Couldn’t load sleeps.</div><span style="font-weight:700">Retry</span></div>`)],
+  ['Light or dark, from the cog. The same three choices as now.',dialog(`<div class="row"><div class="title">Settings</div>${icon('close')}</div><div class="row">${icon('contrast',1)}<div>Light or dark<small>System</small></div></div><div class="card"><div>Light</div><div class="line" style="margin-top:10px">Dark</div><div class="line link" style="margin-top:10px">System ✓</div></div>`)],
+]],
+]
+
+document.querySelector('nav').innerHTML=FLOWS.map(([title],i)=>`<a href="#w${i+1}">${i+1}. ${title}</a>`).join('')
+document.querySelector('main').innerHTML=FLOWS.map(([title,note,steps],i)=>`<section id="w${i+1}"><h2>${i+1}. ${title}</h2><p>${note}</p><ol class="steps">${steps.map(([caption,screen],n)=>`<li><p class="cap">${n+1}. ${caption}</p>${screen}</li>`).join('')}</ol></section>`).join('')
+const button=document.getElementById('mode')
+button.onclick=()=>{const root=document.documentElement,dark=root.dataset.mode!=='dark';root.dataset.mode=dark?'dark':'light';button.textContent=dark?'Show light mode':'Show dark mode'}
+</script>
+</body>
+</html>

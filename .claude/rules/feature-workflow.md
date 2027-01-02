@@ -18,7 +18,7 @@ These apply to every front-end feature.
 - **Phone only:** design for a phone. Families get no desktop or browser version. The browser is only for development and tests.
 - **One design guide:** `typescript/src/theme.ts` holds every font, text size, color, space and corner. Components refer to those values by role and never contain their own, so a change in that file applies everywhere.
 - **Components and icons:** use MUI and its Material icons.
-- **Home screen:** each part of the app is an item on the home screen, with its own address.
+- **Home screen:** a card for each baby, with a row for each tracker that shows what's happening now. Each tracker has its own address. Things that are set up once, such as babies and caretakers, are behind the cog.
 
 ## Definition of done
 

@@ -28,7 +28,16 @@ encryption and sync are not built yet. It replaces the decision of 2026-12-22 no
 The business logic for records is on the phone. The layers above describe the API, which has
 no features of its own until accounts are added.
 
+## First tracker: sleep
+
+Agreed on 2027-01-01, and not built yet. It's for testing only until there's sync, because a
+lost phone loses its records. It also changes the home screen to a card for each baby.
+
+- [Requirements](sleep-tracker/README.md)
+- [Design](sleep-tracker/design.md)
+- [Screens](sleep-tracker/screens.md)
+- [Pieces to build](sleep-tracker/pieces.md)
+
 ## Open questions
 
-- Which feature comes first?
 - Is deploying to AWS part of the first feature, or later?
