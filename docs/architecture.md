@@ -14,17 +14,18 @@ Companion notes for [architecture.drawio](architecture.drawio).
 
 The main goal is to practise AI-assisted and agentic development, and to iterate on a personal process for it.
 
-## Future goal: a private, shared household
+## Next: household-owned data
 
-Not part of the initial build.
+Families hold their own data on their phones and share it within a household. Our servers
+only pass it on and keep a locked copy they can't read. Agreed on 2027-01-01, and not built
+yet. It replaces the decision of 2026-12-22 not to prepare for this.
 
-- A "household" can be created and shared between its members.
-- Data syncs between those members.
-- Most data about the baby stays with the members, not in a database in AWS, so that it stays private.
+- [Requirements](household-data/README.md)
+- [Design](household-data/design.md)
+- [Pieces to build](household-data/pieces.md)
 
-**Design implication, not yet worked through:** data access interfaces let the backend swap one database for another, but a backend hosted in AWS cannot reach storage on a member's device. This goal would probably also move some business logic and storage onto the device, and needs a way to sync between members.
-
-Decided on 2026-12-22: the initial design does nothing to prepare for this.
+Until it's built, the decisions above describe the code as it is today. Afterwards, the
+business logic for records moves to the phone, and the API no longer sees their contents.
 
 ## Open questions
 
