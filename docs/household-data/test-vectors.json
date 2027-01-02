@@ -1,0 +1,37 @@
+{
+  "note": "Fixed keys and nonces for tests only. Real code must use random ones. Byte values are base64url without padding.",
+  "personal_key_a": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+  "public_key_a": "acjlGNKupChsUzmR9YISiMtPc9usQUdn-z0-1tiSMS0",
+  "self_wrap_key_a": "2mAjN9bWkqm5g4cLRjjh-GYxAYCdegsAp4jDtIwZf-E",
+  "personal_key_b": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+  "public_key_b": "pFdZhXNN-5T7cbZ5meoaMmqBVochoJj1XeRLRtGhAn8",
+  "household_id": "11111111-1111-4111-8111-111111111111",
+  "key_version": 1,
+  "household_key": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+  "household_key_plaintext": "{\"household_id\":\"11111111-1111-4111-8111-111111111111\",\"key_version\":1,\"key\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM\"}",
+  "self_wrapped": {
+    "nonce_byte": 5,
+    "additional_data": "household-key|11111111-1111-4111-8111-111111111111|1|acjlGNKupChsUzmR9YISiMtPc9usQUdn-z0-1tiSMS0",
+    "wrapped": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFjLS214498BMXJkDU0rgY9BymXUcOm5jc3Q97MoaxSTxAb1IRwkbXbgERbjaDsOS67SMVbRkjlXiUrKbWGvqEHDCd4MXy-LNiViBT5qm-OMpLc5h7Be0tW05N0MXLvQnL6mWpjLLjMgXti5X69uneEl8kH93ubQPDdJV-jmhZqAgypogiSjxe8a7zUQ"
+  },
+  "wrapped_a_to_b": {
+    "nonce_byte": 6,
+    "wrapped": "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYG3p6lWiE2x1WtP_ErXNUHo8HKS_Qcsx0lu68jqYSSihwJXjRIDu6Ko8j4ak9O---u04oZ7736ddw6ZQJgSe-P-Kw_zGQEU8PHnP-jO11iI5xrm6jvYW4y4T4yM-XvkDK7auMskUsRs3oryNefjOXXLSGMKDpNzQlG6dv29PPdXvd3F_nwfmpDhqLHEQ"
+  },
+  "record": {
+    "record_id": "22222222-2222-4222-8222-222222222222",
+    "nonce_byte": 7,
+    "additional_data": "record|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|1",
+    "plaintext": "{\"type\":\"caretaker\",\"version\":1,\"deleted\":false,\"created_at\":\"2027-01-01T02:04:00Z\",\"created_by\":\"22222222-2222-4222-8222-222222222222\",\"edited_at\":\"2027-01-01T02:04:00Z\",\"edited_by\":\"22222222-2222-4222-8222-222222222222\",\"fields\":{\"name\":\"Sam Example\"}}",
+    "locked": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHsY-VSNLF9gql5DZPTQxJmZ3kiI_iwGXKFpyG0smDzX_A-bJWfzZEYU2WEreUToFj_CQ_6ML7RLGNu8MLCrcoF_6XQ9tY-BMZfLakRW-Z3c6RYhEM3kb6LWQbOzDo7o6mkfwEPSF10dq5YwDwg3LZ69gu7EmNJCbJce4aCvECwIo38sxgMken8VGYbAra0RL3xxBUUupKkThwA91bzPEPwb2pmVw4Ih2ecZLfxIZPH6h-sXfG2wQf02NiN0l4gwhF_0l9f7V5Ku5n2hvx17dr_u682WMHG5hzjAFqWO7z_JMMkEAQuI22l-KOt4kh0MHpaOBLB_di2SbrIwX3WkJNcDxqsl466BKJjhNN738rZH02KpThYzeGdjrzfN16G7f9cobs5d8Myrn18YBsuYo8gmt9phdkI7DzaVl76cR9JmkpwNeUuYrXBSbG20XTtHeI_QAXvhnb2VaNsAmBZE8PO2gC9L69S8D-7iqOrjsZP8UrIX_WtW3Xmu26nSTIBFBJBZnaj1zputrUWIFt2cbGVjwsWeAzMsvwZ9UBAyCPxJHlGRu1kJhM6WvXddRqA6AiXqxTSIpYpR0GMG6LjpJyv23a64K1G-avDa7CSUd6hnKlEAvsTDlq02L0QH1aUMXC4KgblCghuE2YxWhC77Ht-r1lpgb7subn1Mbc5RouiP4E3ez2wKPJU3CZ6Cii9HqK"
+  },
+  "invite": {
+    "secret": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ",
+    "request_key": "qjBo6HTAvQI6dY9AQs5SsQYSHrLZ7IXq0qTRgHsIXoM",
+    "response_key": "j6KNnTCyXZtI9pkmtZoCeiPB3Pv4_SJBnWrAiChhj88"
+  },
+  "transfer": {
+    "secret": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ",
+    "transfer_key": "Myw21-GU_rCSq_un4hVF7fahX0ARTjtTDUu47gMTlGw"
+  }
+}
