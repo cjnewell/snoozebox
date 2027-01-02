@@ -36,6 +36,9 @@ Once you have the idea, reply with:
    most others first. This lets the user see how far there is to go.
 4. **The first question.** Only one.
 
+If people will see or touch any part of the idea, one of the branches is its screens and
+flow, whether or not the user mentioned them. See [Screens and flow](#screens-and-flow).
+
 ## 3. Ask
 
 Treat the questions as a tree. Each branch is a main question with its own follow-ups.
@@ -73,6 +76,13 @@ table when comparing things.
 
 People often answer the part they care about. Ask the missing part once more, with a
 sharper scene. If it's passed over again, record your assumption, tell the user, and move on.
+
+### Screens and flow
+
+Settle what the feature does first, because that decides which screens it needs. Then use
+the `ui-mockup` skill to draw it as end-to-end workflows and agree it with the user. Its
+questions count as this branch's questions, so still ask one at a time, and record the
+answers in the decision log.
 
 ## 4. Challenge
 
@@ -130,6 +140,7 @@ First read the code it refers to and settle the VERIFY entries you can. Write to
 | --- | --- |
 | `README.md` | Goal and reasons, definitions, numbered requirements, what's out of scope, accepted limits, steps only a person can do |
 | `design.md` | How it works: data, formats, interfaces, failure cases, chosen packages, and why |
+| `screens.md`, `screens.html` | Only if there is something to see. The workflows and the drawing of them, as the `ui-mockup` skill describes |
 | `pieces.md` | The work in order, in pieces that each end with something working and tested |
 
 Each piece says its goal, which pieces it needs, which design sections to read, what to
@@ -149,6 +160,7 @@ Update existing docs that the spec now contradicts.
 
 - Every DECIDED and ASSUMED entry is in the spec, or left out on purpose.
 - Every requirement is covered by a piece.
+- Every requirement that someone sees has a screen in the workflows.
 - Names of files, packages and routes are real. Examples were run, not imagined.
 - Links work.
 
