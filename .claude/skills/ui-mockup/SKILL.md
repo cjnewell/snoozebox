@@ -7,6 +7,7 @@ description: Design or change the app's screens with the user by drawing mockups
 
 Agree how something looks and works while it's still cheap to change. Draw it, get the
 user's reaction, and redraw. Write no feature code.
+Building it always happens in a new session, from what was written down here.
 
 The user reviews by following a person through the app. A screen on its own, or screens in
 an order nobody would meet them in, is hard to judge. So **the unit is the workflow, not
