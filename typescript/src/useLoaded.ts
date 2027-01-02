@@ -24,7 +24,7 @@ export function useLoaded<T>(key: string, load: () => Promise<T>) {
     value: finished ? result.value : undefined,
     failed: finished && !('value' in result),
     setValue: (value: T) => setResult({ key, value }),
-    retry() {
+    retry: () => {
       setResult(undefined)
       setAttempt(attempt + 1)
     },
