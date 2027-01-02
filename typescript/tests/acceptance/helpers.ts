@@ -107,6 +107,8 @@ export async function expectReadable(text: Locator, mode: 'light' | 'dark') {
           background: getComputedStyle(behind ?? document.body).backgroundColor,
         }
       })
+      const removedFromPage = color === ''
+      if (removedFromPage) return 'removed from the page while being checked'
       const [front, back] = [luminance(color), luminance(background)]
       const contrast =
         (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05)
