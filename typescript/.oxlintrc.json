@@ -10,15 +10,74 @@
     "promise",
     "vitest"
   ],
-  "categories": { "correctness": "error", "suspicious": "error" },
-  "ignorePatterns": ["android", "ios", "dist"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "ignorePatterns": [
+    "android",
+    "ios",
+    "dist"
+  ],
   "rules": {
-    "import/no-unassigned-import": ["error", { "allow": ["@fontsource-variable/*"] }],
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": [
+          "@fontsource-variable/*"
+        ]
+      }
+    ],
     "jsx-a11y/no-autofocus": "off",
     "react/exhaustive-effect-dependencies": "off",
-    "react/only-export-components": ["error", { "allowConstantExport": true }],
+    "react/only-export-components": [
+      "error",
+      {
+        "allowConstantExport": true
+      }
+    ],
     "react/react-in-jsx-scope": "off",
     "react/rules-of-hooks": "error",
-    "typescript/no-explicit-any": "error"
-  }
+    "typescript/no-explicit-any": "error",
+    "local/no-comments": "error"
+  },
+  "jsPlugins": [
+    "./no-comments.ts"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "src/AboutYouPage.tsx",
+        "src/FieldsForm.tsx",
+        "src/HouseholdHeader.tsx",
+        "src/HouseholdScreens.tsx",
+        "src/Loading.tsx",
+        "src/Page.tsx",
+        "src/PeoplePage.tsx",
+        "src/PersonDialog.tsx",
+        "src/StartScreens.tsx",
+        "src/SystemBarsColor.tsx",
+        "src/ThemeMenu.tsx",
+        "src/WelcomePage.tsx",
+        "src/backGesture.ts",
+        "src/fields.ts",
+        "src/household/records.ts",
+        "src/household/store.ts",
+        "src/households.ts",
+        "src/people.ts",
+        "src/theme.ts",
+        "src/useLoaded.ts",
+        "tests/acceptance/back.spec.ts",
+        "tests/acceptance/caretakers.spec.ts",
+        "tests/acceptance/helpers.ts",
+        "tests/acceptance/welcome.spec.ts",
+        "vite.config.ts"
+      ],
+      "rules": {
+        "local/no-comments": "off"
+      }
+    }
+  ]
 }
