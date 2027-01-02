@@ -52,8 +52,9 @@ development).
   Tracker". Ask the owner for the app identifier, because it can't be changed later.
 - `household/store.ts` and `household/records.ts`, using the on-phone database. In a
   browser, for development and tests only, use the SQLite plugin's web version.
-- First opening: "I'm new here" makes a household after asking for its name. Leave out "I
-  already use Baby Tracker" until piece 8.
+- First opening: "I'm new here" makes a household after asking for the person's name, their
+  relationship to the child, and the household's name. Leave out "I already use Baby
+  Tracker" until piece 8.
 - Move caretakers to the on-phone store. The screens should look and behave as now.
 - A Babies screen like the caretakers one: list, add, view, edit. Each household screen
   has its own address under `/households/:id/`. The home screen gets a Babies item.
@@ -62,6 +63,7 @@ development).
   separate "Baby Tracker Dev" app. Explain the setup in `typescript/README.md`, starting
   from a Mac with neither Xcode nor Android Studio.
 - Keep the database out of phone backups.
+- Android's back gesture closes a dialog, or else goes back a screen.
 - Remove the caretakers API, its table (with a migration), and its tests.
 - Update the READMEs, and the rule in `.claude/rules/feature-workflow.md` that says the
   app must work in a desktop window. Remove the `desktop` Playwright project.
@@ -159,6 +161,8 @@ Email and notifications, Logs.
 - The "Sign in to back up and share" banner, the sign-in screens, and an Account screen
   showing the email address, with Sign out.
 - On first sign-in, make the personal key and save it with `keys.ts`.
+- Bring back `python/tests/acceptance_api.py`, removed in piece 1, so that the acceptance
+  tests use the real API again.
 - On the acceptance test server only, a route that returns the last code for an email.
 
 **Done when**

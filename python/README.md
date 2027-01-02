@@ -12,6 +12,8 @@ uv run fastapi dev
 
 The API runs at http://localhost:8000, with interactive docs at http://localhost:8000/docs.
 
+There are no features in it yet. Caretakers moved to people's phones, and accounts are next ([the plan](../docs/household-data/pieces.md)).
+
 ## Layout
 
 | Path                | What is in it                                   |
@@ -57,8 +59,6 @@ Tests run with pytest.
 - `tests/unit-tests/`: no database needed
 - `tests/integration-tests/`: real Postgres, in a `_test` database that is
   rebuilt from the migrations on every run
-- `tests/acceptance_api.py`: not a test, but the API as the web app's acceptance
-  tests run it, on its own `_acceptance` database
 
 ```bash
 uv run pytest

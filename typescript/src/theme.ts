@@ -53,6 +53,20 @@ const spacing = 8
 
 const corners = { control: 10, card: 16, dialog: 20 }
 
+// The parts of the screen under the phone's clock, camera and home bar.
+const edges = {
+  top: 'env(safe-area-inset-top, 0px)',
+  right: 'env(safe-area-inset-right, 0px)',
+  bottom: 'env(safe-area-inset-bottom, 0px)',
+  left: 'env(safe-area-inset-left, 0px)',
+}
+
+/** The height that a screen can fill without going under those parts. */
+export const screenHeight = `calc(100svh - ${edges.top} - ${edges.bottom})`
+
+/** How far something stuck to the bottom of the screen sits above it. */
+export const aboveBottomEdge = `calc(${2 * spacing}px + ${edges.bottom})`
+
 // The rest of this file hands the values above to MUI.
 
 function palette(scheme: (typeof colors)['light']) {
@@ -93,6 +107,22 @@ export const theme = createTheme({
     caption: { fontSize: textSizes.caption },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: (theme) => ({
+        body: {
+          padding: `${edges.top} ${edges.right} ${edges.bottom} ${edges.left}`,
+        },
+        // Scrolled content passes behind this, not behind the clock.
+        'body::before': {
+          content: '""',
+          position: 'fixed',
+          inset: '0 0 auto',
+          height: edges.top,
+          zIndex: theme.zIndex.appBar,
+          backgroundColor: theme.vars.palette.background.default,
+        },
+      }),
+    },
     MuiPaper: {
       // MUI lightens raised surfaces in dark mode; use the surface color as is.
       styleOverrides: { root: { backgroundImage: 'none' } },

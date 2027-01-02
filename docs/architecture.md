@@ -17,15 +17,16 @@ The main goal is to practise AI-assisted and agentic development, and to iterate
 ## Next: household-owned data
 
 Families hold their own data on their phones and share it within a household. Our servers
-only pass it on and keep a locked copy they can't read. Agreed on 2027-01-01, and not built
-yet. It replaces the decision of 2026-12-22 not to prepare for this.
+only pass it on and keep a locked copy they can't read. Agreed on 2027-01-01. Caretakers and
+babies are now kept in the on-phone database, and the API no longer has them. Accounts,
+encryption and sync are not built yet. It replaces the decision of 2026-12-22 not to prepare for this.
 
 - [Requirements](household-data/README.md)
 - [Design](household-data/design.md)
 - [Pieces to build](household-data/pieces.md)
 
-Until it's built, the decisions above describe the code as it is today. Afterwards, the
-business logic for records moves to the phone, and the API no longer sees their contents.
+The business logic for records is on the phone. The layers above describe the API, which has
+no features of its own until accounts are added.
 
 ## Open questions
 

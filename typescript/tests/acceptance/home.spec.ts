@@ -1,9 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectReadable, resetData } from './helpers.ts'
+import { expectReadable, heading, HOUSEHOLD, startHousehold } from './helpers.ts'
 
-test.beforeEach(({ request }) => resetData(request))
-
-const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+test.beforeEach(({ page }) => startHousehold(page))
 
 async function chooseTheme(page: Page, name: string) {
   await page.getByRole('button', { name: 'Theme' }).click()
@@ -11,22 +9,32 @@ async function chooseTheme(page: Page, name: string) {
   await expect(page.getByRole('menu')).toBeHidden()
 }
 
-test('opens caretakers from home, and goes back', async ({ page }) => {
-  await page.goto('/')
-  await expect(heading(page)).toHaveText('Baby Tracker')
+for (const list of ['Babies', 'Caretakers']) {
+  test(`opens ${list} from home, and goes back`, async ({ page }) => {
+    const home = page.url()
+    await page.getByRole('link', { name: list }).click()
+    await expect(page).toHaveURL(`${home}/${list.toLowerCase()}`)
+    await expect(heading(page)).toHaveText(list)
 
-  await page.getByRole('link', { name: 'Caretakers' }).click()
-  await expect(page).toHaveURL('/caretakers')
-  await expect(heading(page)).toHaveText('Caretakers')
+    await page.getByRole('link', { name: 'Back to home' }).click()
+    await expect(page).toHaveURL(home)
+    await expect(heading(page)).toHaveText('Baby Tracker')
+  })
+}
 
-  await page.getByRole('link', { name: 'Back to home' }).click()
-  await expect(page).toHaveURL('/')
-  await expect(heading(page)).toHaveText('Baby Tracker')
+test('every screen shows which household it is (H2)', async ({ page }) => {
+  await expect(page.getByText(HOUSEHOLD)).toBeVisible()
+  for (const list of ['Babies', 'Caretakers']) {
+    await page.getByRole('link', { name: list }).click()
+    await expect(heading(page)).toHaveText(list)
+    await expect(page.getByText(HOUSEHOLD)).toBeVisible()
+    await page.getByRole('link', { name: 'Back to home' }).click()
+  }
 })
 
 test('the browser back button and refresh work', async ({ page }) => {
-  await page.goto('/')
   await page.getByRole('link', { name: 'Caretakers' }).click()
+  await expect(heading(page)).toHaveText('Caretakers')
   await page.reload()
   await expect(heading(page)).toHaveText('Caretakers')
 
@@ -34,11 +42,17 @@ test('the browser back button and refresh work', async ({ page }) => {
   await expect(heading(page)).toHaveText('Baby Tracker')
 })
 
-test('an unknown address goes home', async ({ page }) => {
-  await page.goto('/nowhere')
-  await expect(page).toHaveURL('/')
-  await expect(heading(page)).toHaveText('Baby Tracker')
-})
+for (const address of [
+  '/nowhere',
+  '/households/00000000-0000-4000-8000-000000000000/babies',
+]) {
+  test(`${address} goes home`, async ({ page }) => {
+    const home = page.url()
+    await page.goto(address)
+    await expect(page).toHaveURL(home)
+    await expect(heading(page)).toHaveText('Baby Tracker')
+  })
+}
 
 test('starts on System and follows the device as it changes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })

@@ -6,8 +6,8 @@ What this feature must do, and why. Read this first.
 - [pieces.md](pieces.md): the work, split into pieces to build one at a time
 - [test-vectors.json](test-vectors.json): known inputs and outputs for the encryption code
 
-Status: agreed on 2027-01-01, not built. If a piece seems to need something that
-contradicts this page, stop and ask. Don't change the requirement to fit the code.
+Status: agreed on 2027-01-01. Piece 1 is built, except for the checks on a real Android
+phone. If a piece seems to need something that contradicts this page, stop and ask. Don't change the requirement to fit the code.
 
 ## Goal
 

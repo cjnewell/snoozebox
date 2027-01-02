@@ -33,7 +33,9 @@ All free. Versions were checked on 2027-01-01.
 | Need | Package | Licence |
 | --- | --- | --- |
 | App shell | `@capacitor/core` 9, with the iOS and Android packages | MIT |
+| Android's back gesture, returning to the app | `@capacitor/app` 9 | MIT |
 | On-phone database | `@capacitor-community/sqlite` 9 | MIT |
+| That database in a browser, for development only | `jeep-sqlite` 2.8.0 and `sql.js` 1.11.0, exactly. Newer `sql.js` files don't work | MIT |
 | Secure storage | `@aparajita/capacitor-secure-storage` 9 | MIT |
 | Encryption | `libsodium-wrappers` 0.9 | ISC |
 | Notifications, sharing | `@capacitor/push-notifications`, `@capacitor/share` 9 | MIT |
@@ -184,11 +186,11 @@ To lock it: pad with `sodium.pad(text, 512)`, then `seal` with the household key
 | --- | --- |
 | `household` | `name`. Exactly one |
 | `member` | `name`, `account_id`, `public_key`, `caretaker_id` or null |
-| `caretaker` | As today: `name`, `date_of_birth`, `gender`, `caretaker_type` |
+| `caretaker` | As today: `name`, `caretaker_type`, `date_of_birth`, `gender`. The last two are null until added |
 | `baby` | `name` (1 to 100 characters), `date_of_birth` (not in the future) |
 | `invite` | `invite_id`, `secret`. Lets either primary approve |
 
-`findErrors` in `typescript/src/caretakers.ts` already has the caretaker rules.
+The rules for caretakers and babies are in `typescript/src/people.ts` and `fields.ts`.
 
 A caretaker without a phone is just a `caretaker` record. When someone joins, they pick
 which caretaker they are, or add themselves, and that sets `caretaker_id`.
@@ -219,7 +221,8 @@ server (`base`) as well as its own (`mine`). If the server has a newer one (`the
 
 The on-phone database has:
 
-- `households`: ID, role, last sequence number received
+- `households`: ID, role, last sequence number received, and which `member` record is the
+  person using this phone
 - `records`: household ID, record ID, sequence number, the readable JSON, and for unsent
   changes the `base` JSON and the time it was saved
 
@@ -246,11 +249,11 @@ not secure, so they are for made-up data only, and no browser version is ever pu
 For live changes, keep `npm run dev` running and point the app at it:
 
 ```bash
-npx cap run android --url http://localhost:5173 --forwardPorts 5173:5173
+npm run android
 ```
 
 ```bash
-npx cap run ios --url http://localhost:5173
+npm run ios
 ```
 
 The first works for an emulator, and for a phone on a USB cable. The second is for the
@@ -260,12 +263,21 @@ simulator. A real iPhone needs the Mac's network address instead, with Vite star
 Development installs use their own app identifier and name, "Baby Tracker Dev", so they
 never touch the records of the app in daily use.
 
+### Android's back gesture
+
+Back closes an open dialog or menu, or else goes back a screen. On the welcome screen and a
+household's home screen it leaves the app. New dialogs need nothing extra, because the
+gesture does what Escape does. `typescript/src/backGesture.ts` handles it.
+
 ### First opening
 
 The first screen offers **I'm new here** and **I already use Baby Tracker**.
 
-- **I'm new here** makes a household on the phone straight away, with no sign-in and no
-  network (S1). A banner offers "Sign in to back up and share". Signing in uploads it.
+- **I'm new here** asks for the person's name, their relationship to the child and the
+  household's name. It makes a household on the phone straight away, with no sign-in and
+  no network (S1). In it are a `member` record for them, so that every record has an author
+  (H9), and a linked `caretaker` record. The member's `account_id` and `public_key` are null
+  until they sign in. A banner offers "Sign in to back up and share". Signing in uploads it.
 - **I already use Baby Tracker** signs in, then looks for the personal key. If it's
   found, history downloads. If not, the app offers: use your old phone, enter a recovery
   code, ask someone in the household for a return link, or start fresh.
