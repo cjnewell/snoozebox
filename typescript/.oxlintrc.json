@@ -59,7 +59,6 @@
         "src/PersonDialog.tsx",
         "src/StartScreens.tsx",
         "src/SystemBarsColor.tsx",
-        "src/ThemeMenu.tsx",
         "src/WelcomePage.tsx",
         "src/backGesture.ts",
         "src/fields.ts",

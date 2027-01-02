@@ -50,11 +50,15 @@ test('closes an open list of options, and keeps the form', async ({ page }) => {
   await choose(dialog(page), 'Type', 'Father')
 })
 
-test('closes the theme menu on the home screen', async ({ page }) => {
+test('closes the theme menu, then the settings', async ({ page }) => {
   await startHousehold(page)
   await openThemeMenuFromHome(page)
   await goBack(page)
   await expect(page.getByRole('menu')).toBeHidden()
+  await expect(dialog(page)).toHaveAccessibleName('Settings')
+  await goBack(page)
+  await expect(dialog(page)).toBeHidden()
+  await expect(heading(page)).toHaveText('Baby Tracker')
 })
 
 test('goes from the questions back to the welcome', async ({ page }) => {

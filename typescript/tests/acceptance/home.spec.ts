@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import {
+  dialog,
   expectReadable,
   heading,
   HOUSEHOLD,
@@ -17,6 +18,7 @@ async function chooseTheme(page: Page, name: string) {
   await openThemeMenuFromHome(page)
   await page.getByRole('menuitemradio', { name }).click()
   await expect(page.getByRole('menu')).toBeHidden()
+  await dialog(page).getByRole('button', { name: 'Close' }).click()
 }
 
 for (const list of LISTS) {

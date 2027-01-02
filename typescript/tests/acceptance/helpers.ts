@@ -42,8 +42,17 @@ export type List = 'Babies' | 'Caretakers'
 export const requestForFirstBaby = (page: Page) =>
   page.getByText('Add a baby to start tracking.')
 
+export async function openSettings(page: Page) {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(dialog(page)).toHaveAccessibleName('Settings')
+}
+
+export const themeSetting = (page: Page) =>
+  dialog(page).getByRole('button', { name: 'Light or dark' })
+
 export async function openListFromHome(page: Page, list: List) {
-  await page.getByRole('link', { name: list }).click()
+  await openSettings(page)
+  await dialog(page).getByRole('link', { name: list }).click()
   await expect(heading(page)).toHaveText(list)
 }
 
@@ -58,7 +67,8 @@ export async function startHouseholdAndOpenList(page: Page, list: List) {
 }
 
 export async function openThemeMenuFromHome(page: Page) {
-  await page.getByRole('button', { name: 'Theme' }).click()
+  await openSettings(page)
+  await themeSetting(page).click()
   await expect(page.getByRole('menu')).toBeVisible()
 }
 
